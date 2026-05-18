@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Git UI · App Icon 候选造型</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #02040a;
+        --panel: #0a0e18;
+        --card: #0f1420;
+        --border: rgba(255, 255, 255, 0.08);
+        --text-pri: #e8edf5;
+        --text-sec: #9aa4b8;
+        --text-dim: #5a6478;
+        --green: #00ff88;
+        --yellow: #f5e642;
+        --cyan: #00d4ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 48px 32px 80px;
+        background: var(--bg);
+        color: var(--text-pri);
+        font-family: "Rajdhani", -apple-system, sans-serif;
+        font-weight: 500;
+        min-height: 100vh;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 32px;
+        margin-bottom: 8px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--green);
+        text-shadow: 0 0 24px rgba(0, 255, 136, 0.3);
+      }
+      .sub {
+        text-align: center;
+        margin-bottom: 56px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        font-size: 13px;
+      }
+
+      .grid {
+        max-width: 980px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 16px;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 4px;
+      }
+      .tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 600;
+        width: 26px;
+        height: 26px;
+        background: rgba(0, 255, 136, 0.08);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        color: var(--green);
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .name {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .concept {
+        margin: 6px 0 14px 0;
+        font-size: 11px;
+        color: var(--text-sec);
+        line-height: 1.55;
+        min-height: 56px;
+      }
+
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .mode {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .icon-wrap {
+        width: 80px;
+        height: 80px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow:
+          0 4px 10px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .icon-wrap svg {
+        width: 76%;
+        height: 76%;
+      }
+      .label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 8px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+      }
+
+      /* Mode backgrounds */
+      .mode.light .icon-wrap {
+        background: linear-gradient(135deg, #1a1f2e 0%, #0a0e18 100%);
+      }
+      .mode.dark .icon-wrap {
+        background: linear-gradient(135deg, #0a0e18 0%, #02040a 100%);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .mode.tinted .icon-wrap {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 255, 136, 0.18) 0%,
+          rgba(0, 255, 136, 0.04) 100%
+        );
+        border: 1px solid rgba(0, 255, 136, 0.15);
+      }
+
+      /* In Tinted mode, all icon paths take system tint color */
+      .mode.tinted svg [data-monochrome] {
+        fill: var(--green) !important;
+        stroke: var(--green) !important;
+      }
+      .mode.tinted svg [data-monochrome-bg] {
+        fill: rgba(0, 255, 136, 0.15) !important;
+      }
+      /* In Dark mode background is darker, icon stays full color */
+      /* In Light mode, default colors */
+
+      .footnote {
+        max-width: 920px;
+        margin: 64px auto 0;
+        padding: 24px;
+        background: var(--panel);
+        border: 1px dashed rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--text-sec);
+      }
+      .footnote code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--cyan);
+        background: rgba(0, 212, 255, 0.05);
+        padding: 1px 6px;
+        border-radius: 3px;
+      }
+      .footnote strong {
+        color: var(--green);
+        letter-spacing: 0.05em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>App Icon · 6 个候选造型</h1>
+    <p class="sub">macOS 14 Tinted Icon · Light / Dark / Tinted 三态预览</p>
+
+    <div class="grid">
+      <!-- A: Branch Fork (双分叉极简) -->
+      <div class="card">
+        <div class="card-head">
+          <span class="tag">A</span>
+          <span class="name">Branch Fork</span>
+        </div>
+        <div class="concept">
+          三个圆点节点 + 两条 90° 拐弯连线。是 git 最经典的「分叉」符号，单色友好，
+          Tinted 模式下纯净有力。
+        </div>
+        <div class="modes">
+          <div class="mode light">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <line
+                  data-monochrome
+                  x1="25"
+                  y1="25"
+                  x2="25"
+                  y2="75"
+                  stroke="#00ff88"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <path
+                  data-monochrome
+                  d="M25 50 Q25 70 45 70 L70 70"
+                  stroke="#00d4ff"
+                  stroke-width="6"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="25" cy="25" r="9" fill="#00ff88" />
+                <circle data-monochrome cx="25" cy="75" r="9" fill="#00ff88" />
+                <circle data-monochrome cx="75" cy="70" r="9" fill="#00d4ff" />
+              </svg>
+            </div>
+            <div class="label">Light</div>
+          </div>
+          <div class="mode dark">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <line
+                  data-monochrome
+                  x1="25"
+                  y1="25"
+                  x2="25"
+                  y2="75"
+                  stroke="#00ff88"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <path
+                  data-monochrome
+                  d="M25 50 Q25 70 45 70 L70 70"
+                  stroke="#00d4ff"
+                  stroke-width="6"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="25" cy="25" r="9" fill="#00ff88" />
+                <circle data-monochrome cx="25" cy="75" r="9" fill="#00ff88" />
+                <circle data-monochrome cx="75" cy="70" r="9" fill="#00d4ff" />
+              </svg>
+            </div>
+            <div class="label">Dark</div>
+          </div>
+          <div class="mode tinted">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <line
+                  data-monochrome
+                  x1="25"
+                  y1="25"
+                  x2="25"
+                  y2="75"
+                  stroke="#fff"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <path
+                  data-monochrome
+                  d="M25 50 Q25 70 45 70 L70 70"
+                  stroke="#fff"
+                  stroke-width="6"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="25" cy="25" r="9" fill="#fff" />
+                <circle data-monochrome cx="25" cy="75" r="9" fill="#fff" />
+                <circle data-monochrome cx="75" cy="70" r="9" fill="#fff" />
+              </svg>
+            </div>
+            <div class="label">Tinted</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B: Hex Lattice (六边形格点) -->
+      <div class="card">
+        <div class="card-head">
+          <span class="tag">B</span>
+          <span class="name">Hex Lattice</span>
+        </div>
+        <div class="concept">
+          六边形结构的节点网格，更工业、更赛博朋克。中央六角强调焦点节点，
+          周围三个小节点暗示「分支」概念。
+        </div>
+        <div class="modes">
+          <div class="mode light">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon
+                  data-monochrome
+                  points="50,20 70,32 70,56 50,68 30,56 30,32"
+                  fill="none"
+                  stroke="#00ff88"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+                <circle data-monochrome cx="50" cy="44" r="6" fill="#00ff88" />
+                <circle data-monochrome cx="25" cy="80" r="5" fill="#00d4ff" />
+                <circle data-monochrome cx="75" cy="80" r="5" fill="#f5e642" />
+                <line
+                  data-monochrome
+                  x1="50"
+                  y1="50"
+                  x2="25"
+                  y2="78"
+                  stroke="#00d4ff"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <line
+                  data-monochrome
+                  x1="50"
+                  y1="50"
+                  x2="75"
+                  y2="78"
+                  stroke="#f5e642"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="label">Light</div>
+          </div>
+          <div class="mode dark">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon
+                  data-monochrome
+                  points="50,20 70,32 70,56 50,68 30,56 30,32"
+                  fill="none"
+                  stroke="#00ff88"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+                <circle data-monochrome cx="50" cy="44" r="6" fill="#00ff88" />
+                <circle data-monochrome cx="25" cy="80" r="5" fill="#00d4ff" />
+                <circle data-monochrome cx="75" cy="80" r="5" fill="#f5e642" />
+                <line
+                  data-monochrome
+                  x1="50"
+                  y1="50"
+                  x2="25"
+                  y2="78"
+                  stroke="#00d4ff"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <line
+                  data-monochrome
+                  x1="50"
+                  y1="50"
+                  x2="75"
+                  y2="78"
+                  stroke="#f5e642"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="label">Dark</div>
+          </div>
+          <div class="mode tinted">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon
+                  data-monochrome
+                  points="50,20 70,32 70,56 50,68 30,56 30,32"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+                <circle data-monochrome cx="50" cy="44" r="6" fill="#fff" />
+                <circle data-monochrome cx="25" cy="80" r="5" fill="#fff" />
+                <circle data-monochrome cx="75" cy="80" r="5" fill="#fff" />
+                <line
+                  data-monochrome
+                  x1="50"
+                  y1="50"
+                  x2="25"
+                  y2="78"
+                  stroke="#fff"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <line
+                  data-monochrome
+                  x1="50"
+                  y1="50"
+                  x2="75"
+                  y2="78"
+                  stroke="#fff"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="label">Tinted</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C: Terminal Prompt (终端光标) -->
+      <div class="card">
+        <div class="card-head">
+          <span class="tag">C</span>
+          <span class="name">Terminal Prompt</span>
+        </div>
+        <div class="concept">
+          一个抽象的 «&gt;_» 终端提示符号。最直接的「命令行 + 开发者工具」气质，
+          致敬 cyberpunk 黑客终端。
+        </div>
+        <div class="modes">
+          <div class="mode light">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  data-monochrome
+                  d="M22 30 L42 50 L22 70"
+                  fill="none"
+                  stroke="#00ff88"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <rect
+                  data-monochrome
+                  x="52"
+                  y="63"
+                  width="28"
+                  height="8"
+                  rx="2"
+                  fill="#00ff88"
+                />
+              </svg>
+            </div>
+            <div class="label">Light</div>
+          </div>
+          <div class="mode dark">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  data-monochrome
+                  d="M22 30 L42 50 L22 70"
+                  fill="none"
+                  stroke="#00ff88"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <rect
+                  data-monochrome
+                  x="52"
+                  y="63"
+                  width="28"
+                  height="8"
+                  rx="2"
+                  fill="#00ff88"
+                />
+              </svg>
+            </div>
+            <div class="label">Dark</div>
+          </div>
+          <div class="mode tinted">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  data-monochrome
+                  d="M22 30 L42 50 L22 70"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <rect
+                  data-monochrome
+                  x="52"
+                  y="63"
+                  width="28"
+                  height="8"
+                  rx="2"
+                  fill="#fff"
+                />
+              </svg>
+            </div>
+            <div class="label">Tinted</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D: Glyph G (字母 G 几何切片) -->
+      <div class="card">
+        <div class="card-head">
+          <span class="tag">D</span>
+          <span class="name">Glyph G</span>
+        </div>
+        <div class="concept">
+          字母 G 几何变体——把 G 切成「弧 + 内嵌横切」，留出一个分支端口。
+          最像 Apple 自家应用（Xcode、Music）的字母系图标风。
+        </div>
+        <div class="modes">
+          <div class="mode light">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  data-monochrome
+                  d="M50 18 a32 32 0 1 0 32 32 L62 50 L62 60"
+                  fill="none"
+                  stroke="#00ff88"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle data-monochrome cx="82" cy="50" r="6" fill="#00d4ff" />
+              </svg>
+            </div>
+            <div class="label">Light</div>
+          </div>
+          <div class="mode dark">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  data-monochrome
+                  d="M50 18 a32 32 0 1 0 32 32 L62 50 L62 60"
+                  fill="none"
+                  stroke="#00ff88"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle data-monochrome cx="82" cy="50" r="6" fill="#00d4ff" />
+              </svg>
+            </div>
+            <div class="label">Dark</div>
+          </div>
+          <div class="mode tinted">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  data-monochrome
+                  d="M50 18 a32 32 0 1 0 32 32 L62 50 L62 60"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle data-monochrome cx="82" cy="50" r="6" fill="#fff" />
+              </svg>
+            </div>
+            <div class="label">Tinted</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E: Lucy Visor (面具/护目镜抽象) -->
+      <div class="card">
+        <div class="card-head">
+          <span class="tag">E</span>
+          <span class="name">Lucy Visor</span>
+        </div>
+        <div class="concept">
+          致敬 Lucy 的赛博朋克护目镜——一道横切的护目镜光带，
+          配两个端口装饰。身份感最强，但抽象到不会让人觉得是动漫周边。
+        </div>
+        <div class="modes">
+          <div class="mode light">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect
+                  data-monochrome-bg
+                  x="14"
+                  y="40"
+                  width="72"
+                  height="20"
+                  rx="6"
+                  fill="rgba(0,255,136,0.15)"
+                />
+                <line
+                  data-monochrome
+                  x1="20"
+                  y1="50"
+                  x2="80"
+                  y2="50"
+                  stroke="#00ff88"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="32" cy="50" r="5" fill="#00ff88" />
+                <circle data-monochrome cx="68" cy="50" r="5" fill="#00ff88" />
+                <rect data-monochrome x="14" y="40" width="6" height="20" fill="#00d4ff" />
+                <rect data-monochrome x="80" y="40" width="6" height="20" fill="#00d4ff" />
+              </svg>
+            </div>
+            <div class="label">Light</div>
+          </div>
+          <div class="mode dark">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect
+                  data-monochrome-bg
+                  x="14"
+                  y="40"
+                  width="72"
+                  height="20"
+                  rx="6"
+                  fill="rgba(0,255,136,0.15)"
+                />
+                <line
+                  data-monochrome
+                  x1="20"
+                  y1="50"
+                  x2="80"
+                  y2="50"
+                  stroke="#00ff88"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="32" cy="50" r="5" fill="#00ff88" />
+                <circle data-monochrome cx="68" cy="50" r="5" fill="#00ff88" />
+                <rect data-monochrome x="14" y="40" width="6" height="20" fill="#00d4ff" />
+                <rect data-monochrome x="80" y="40" width="6" height="20" fill="#00d4ff" />
+              </svg>
+            </div>
+            <div class="label">Dark</div>
+          </div>
+          <div class="mode tinted">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect
+                  data-monochrome-bg
+                  x="14"
+                  y="40"
+                  width="72"
+                  height="20"
+                  rx="6"
+                  fill="rgba(255,255,255,0.15)"
+                />
+                <line
+                  data-monochrome
+                  x1="20"
+                  y1="50"
+                  x2="80"
+                  y2="50"
+                  stroke="#fff"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="32" cy="50" r="5" fill="#fff" />
+                <circle data-monochrome cx="68" cy="50" r="5" fill="#fff" />
+                <rect data-monochrome x="14" y="40" width="6" height="20" fill="#fff" />
+                <rect data-monochrome x="80" y="40" width="6" height="20" fill="#fff" />
+              </svg>
+            </div>
+            <div class="label">Tinted</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- F: Commit Spine (提交时间线) -->
+      <div class="card">
+        <div class="card-head">
+          <span class="tag">F</span>
+          <span class="name">Commit Spine</span>
+        </div>
+        <div class="concept">
+          一条垂直时间线 + 多个 commit 节点 + 一条横向分支线。
+          直接表达「git 历史 + 分支」概念，节点大小差异暗示主分支与 feature。
+        </div>
+        <div class="modes">
+          <div class="mode light">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <line
+                  data-monochrome
+                  x1="30"
+                  y1="18"
+                  x2="30"
+                  y2="82"
+                  stroke="#00ff88"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <path
+                  data-monochrome
+                  d="M30 50 Q30 65 50 65 L72 65"
+                  stroke="#00d4ff"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="30" cy="22" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="30" cy="42" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="30" cy="62" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="30" cy="78" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="72" cy="65" r="6" fill="#f5e642" />
+              </svg>
+            </div>
+            <div class="label">Light</div>
+          </div>
+          <div class="mode dark">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <line
+                  data-monochrome
+                  x1="30"
+                  y1="18"
+                  x2="30"
+                  y2="82"
+                  stroke="#00ff88"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <path
+                  data-monochrome
+                  d="M30 50 Q30 65 50 65 L72 65"
+                  stroke="#00d4ff"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="30" cy="22" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="30" cy="42" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="30" cy="62" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="30" cy="78" r="7" fill="#00ff88" />
+                <circle data-monochrome cx="72" cy="65" r="6" fill="#f5e642" />
+              </svg>
+            </div>
+            <div class="label">Dark</div>
+          </div>
+          <div class="mode tinted">
+            <div class="icon-wrap">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <line
+                  data-monochrome
+                  x1="30"
+                  y1="18"
+                  x2="30"
+                  y2="82"
+                  stroke="#fff"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <path
+                  data-monochrome
+                  d="M30 50 Q30 65 50 65 L72 65"
+                  stroke="#fff"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle data-monochrome cx="30" cy="22" r="7" fill="#fff" />
+                <circle data-monochrome cx="30" cy="42" r="7" fill="#fff" />
+                <circle data-monochrome cx="30" cy="62" r="7" fill="#fff" />
+                <circle data-monochrome cx="30" cy="78" r="7" fill="#fff" />
+                <circle data-monochrome cx="72" cy="65" r="6" fill="#fff" />
+              </svg>
+            </div>
+            <div class="label">Tinted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <p style="margin-top: 0"><strong>关于 macOS 14 Tinted Icon</strong></p>
+      <p>
+        Asset Catalog 里给一个 App Icon 提供 4 套图：<code>Any Appearance</code>、<code>Dark</code>、
+        <code>Tinted</code>、<code>Light</code>。系统会根据用户的 macOS 外观偏好（浅色/深色/带色调）自动切换。
+        <strong>Tinted 模式必须是单色 alpha 蒙版</strong>——系统用强调色填充。所以上面 Tinted 列展示的就是
+        「白色单色 + 半透明背景」的样子，未来正式版会被系统替换为用户设置的 Accent Color。
+      </p>
+      <p>
+        三色组合方案：<strong>霓虹绿 #00ff88（主）</strong>、<strong>电青 #00d4ff（次要节点）</strong>、
+        <strong>琥珀黄 #f5e642（强调点）</strong>。这是你现在 React 版本沿用的 cyberpunk 三色。
+      </p>
+    </div>
+  </body>
+</html>

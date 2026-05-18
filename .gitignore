@@ -38,3 +38,15 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Tooling binaries (locally vendored, not in repo)
+.tools/
+
+# Xcode (SwiftUI rewrite under swift/)
+swift/build/
+swift/DerivedData/
+swift/*.xcodeproj/xcuserdata/
+swift/*.xcodeproj/project.xcworkspace/xcuserdata/
+swift/*.xcworkspace/xcuserdata/
+*.xcuserstate
+*.xcuserdatad
