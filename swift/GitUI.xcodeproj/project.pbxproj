@@ -15,6 +15,7 @@
 		60AFAA90CE3E08440869A590 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22B2C10FABD3CDC53517BB5B /* SidebarView.swift */; };
 		6C15C8D6B02DB50EA66B871D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 17B882E4A9DFD19DEDC31B88 /* Assets.xcassets */; };
 		A50B715ED3AB071536D56F82 /* GitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A890F6844AFF47A413A8AA /* GitService.swift */; };
+		B785DF0F952495C45892B7A9 /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41268342CCA09C10B8104629 /* UpdateController.swift */; };
 		BE00D1C6BAE4E77CA09B4ECF /* GitModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148594BF1B922A347127415F /* GitModels.swift */; };
 		C4B79C00B320A0856BF77A39 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BEB766511E0D1E7831D277 /* DashboardView.swift */; };
 		D4B394C57B7177C964262E6C /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AB65936A017970782D75816 /* HistoryView.swift */; };
@@ -31,6 +32,7 @@
 		22B2C10FABD3CDC53517BB5B /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		2E6F2C2758677DC2C346102A /* GitUIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitUIApp.swift; sourceTree = "<group>"; };
 		34BEB766511E0D1E7831D277 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		41268342CCA09C10B8104629 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
 		4981A726C7678CFAF9EC24E7 /* DiffViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffViewer.swift; sourceTree = "<group>"; };
 		4CA9470BF994A4DF0DCCE734 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		51A890F6844AFF47A413A8AA /* GitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitService.swift; sourceTree = "<group>"; };
@@ -72,6 +74,7 @@
 			children = (
 				6A169E3EFA1A41A3845E8743 /* AppState.swift */,
 				2E6F2C2758677DC2C346102A /* GitUIApp.swift */,
+				41268342CCA09C10B8104629 /* UpdateController.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -218,6 +221,7 @@
 				1A616DDB3E6E19917EB37472 /* ScanlineOverlay.swift in Sources */,
 				60AFAA90CE3E08440869A590 /* SidebarView.swift in Sources */,
 				48FF7741ED76623B4DE4893E /* Theme.swift in Sources */,
+				B785DF0F952495C45892B7A9 /* UpdateController.swift in Sources */,
 				230C9374A5C1D9203F944626 /* WindowAccessor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
