@@ -120,7 +120,8 @@ struct AIMonitorView: View {
 
                 HStack(spacing: 24) {
                     ForEach(app.aiStats) { stat in
-                        let pct = totalAll > 0 ? Double(stat.totalTokens) / Double(totalAll) * 100 : 0
+                        let toolTotal = stat.inputTokens + stat.outputTokens + stat.cacheTokens
+                        let pct = totalAll > 0 ? Double(toolTotal) / Double(totalAll) * 100 : 0
                         HStack(spacing: 6) {
                             Circle()
                                 .fill(Color(hex: stat.brandColor) ?? .cyberCyan)
@@ -139,7 +140,8 @@ struct AIMonitorView: View {
                 GeometryReader { geo in
                     HStack(spacing: 2) {
                         ForEach(app.aiStats) { stat in
-                            let ratio = totalAll > 0 ? CGFloat(stat.totalTokens) / CGFloat(totalAll) : 0
+                            let toolTotal = stat.inputTokens + stat.outputTokens + stat.cacheTokens
+                            let ratio = totalAll > 0 ? CGFloat(toolTotal) / CGFloat(totalAll) : 0
                             RoundedRectangle(cornerRadius: 3)
                                 .fill(Color(hex: stat.brandColor) ?? .cyberCyan)
                                 .frame(width: max(4, geo.size.width * ratio))
