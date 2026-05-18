@@ -4,47 +4,27 @@ struct RootView: View {
     @Environment(AppState.self) private var app
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            HStack(spacing: 0) {
-                SidebarView()
-                    .frame(width: app.sidebarWidth)
-                    .background(SidebarBackground())
-                    .overlay(alignment: .trailing) {
-                        Rectangle()
-                            .fill(.borderDim)
-                            .frame(width: 1)
-                    }
+        HStack(spacing: 0) {
+            SidebarView()
+                .frame(width: app.sidebarWidth)
+                .background(SidebarBackground())
+                .overlay(alignment: .trailing) { hairline }
 
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: 28)
-                    RepoPathBar()
-                    ZStack {
-                        Color.bgVoid
-                        placeholderForPage(app.currentPage)
-                        ScanlineOverlay()
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 0) {
+                RepoPathBar()
+
+                ZStack {
+                    MainCanvasBackground()
+                    placeholderForPage(app.currentPage)
+                    ScanlineOverlay()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.bgVoid)
             }
-            .ignoresSafeArea()
-
-            HStack(spacing: 0) {
-                Color.clear.frame(width: 78, height: 28)
-                Button {
-                    app.toggleSidebar()
-                } label: {
-                    Image(systemName: app.sidebarCollapsed ? "sidebar.left" : "sidebar.leading")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.textSecondary)
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help("折叠/展开侧边栏 ⌘\\")
-            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.bgVoid)
         }
+        .toolbar { toolbarContent }
+        .toolbarBackground(.hidden, for: .windowToolbar)
         .animation(.smooth(duration: 0.28), value: app.sidebarCollapsed)
         .background(
             WindowAccessor { window in
@@ -54,97 +34,240 @@ struct RootView: View {
         )
     }
 
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            SidebarToggleButton()
+        }
+        ToolbarItem(placement: .principal) {
+            BreadcrumbView(page: app.currentPage)
+        }
+    }
+
+    private var hairline: some View {
+        Rectangle()
+            .fill(.borderDim)
+            .frame(width: 1)
+            .blendMode(.plusLighter)
+    }
+
     @ViewBuilder
     private func placeholderForPage(_ page: Page) -> some View {
-        VStack(spacing: 14) {
-            Image(systemName: page.symbolName)
-                .font(.system(size: 56, weight: .light))
-                .foregroundStyle(.cyberGreen.opacity(0.4))
-                .shadow(color: .cyberGreen.opacity(0.4), radius: 18)
+        VStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .stroke(.cyberGreen.opacity(0.12), lineWidth: 1)
+                    .frame(width: 124, height: 124)
+                Circle()
+                    .stroke(.cyberGreen.opacity(0.20), lineWidth: 1)
+                    .frame(width: 96, height: 96)
+                Image(systemName: page.symbolName)
+                    .font(.system(size: 44, weight: .light))
+                    .foregroundStyle(.cyberGreen.opacity(0.85))
+                    .shadow(color: .cyberGreen.opacity(0.55), radius: 20)
+            }
 
             Text(page.title)
-                .font(.display(size: 24, weight: .bold))
+                .font(.display(size: 22, weight: .semibold))
                 .tracking(3.0)
                 .foregroundStyle(.textPrimary)
 
             Text("PHASE 0 · 主壳已就绪，等待数据层接入")
-                .font(.tech(size: 10, weight: .semibold))
-                .tracking(2.0)
+                .font(.tech(size: 10, weight: .medium))
+                .tracking(2.2)
                 .foregroundStyle(.textDim)
         }
     }
 }
 
-/// Sidebar 背景层：Liquid Glass + 暗色叠加 + 微妙的网格 hint
-private struct SidebarBackground: View {
+/// Sidebar 切换按钮 —— 放入 native toolbar 的 .navigation slot
+private struct SidebarToggleButton: View {
+    @Environment(AppState.self) private var app
+    @State private var hover = false
+
     var body: some View {
-        Rectangle()
-            .fill(.thickMaterial)
-            .overlay(.bgPanel.opacity(0.55))
-            .overlay(
-                Canvas { ctx, size in
-                    let spacing: CGFloat = 24
-                    for x in stride(from: 0, to: size.width, by: spacing) {
-                        ctx.fill(Path(CGRect(x: x, y: 0, width: 0.5, height: size.height)),
-                                 with: .color(.cyberGreen.opacity(0.025)))
-                    }
-                    for y in stride(from: 0, to: size.height, by: spacing) {
-                        ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 0.5)),
-                                 with: .color(.cyberGreen.opacity(0.025)))
-                    }
-                }
-            )
+        Button {
+            app.toggleSidebar()
+        } label: {
+            Image(systemName: app.sidebarCollapsed ? "sidebar.left" : "sidebar.leading")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(hover ? .cyberGreen : .textSecondary)
+                .frame(width: 28, height: 22)
+                .contentShape(Rectangle())
+                .animation(.easeOut(duration: 0.18), value: hover)
+        }
+        .buttonStyle(.borderless)
+        .onHover { hover = $0 }
+        .help("折叠/展开侧边栏 ⌘\\")
     }
 }
 
-struct RepoPathBar: View {
-    @Environment(AppState.self) private var app
+/// Toolbar 中央的当前页面 breadcrumb
+private struct BreadcrumbView: View {
+    let page: Page
 
     var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 6) {
+        HStack(spacing: 8) {
+            Text("LUCY")
+                .font(.tech(size: 10, weight: .bold))
+                .tracking(2.4)
+                .foregroundStyle(.cyberGreen.opacity(0.7))
+            Text("/")
+                .font(.tech(size: 10, weight: .regular))
+                .foregroundStyle(.textDim)
+            Text(page.title)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.textSecondary)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(
+            Capsule()
+                .fill(.white.opacity(0.025))
+                .overlay(Capsule().stroke(.borderDim, lineWidth: 1))
+        )
+    }
+}
+
+/// Sidebar 背景：Liquid Glass + 暗色调 + 微妙的 cyber 网格 hint
+private struct SidebarBackground: View {
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.regularMaterial)
+
+            LinearGradient(
+                colors: [
+                    Color(red: 0.039, green: 0.055, blue: 0.094).opacity(0.65),
+                    Color(red: 0.020, green: 0.030, blue: 0.060).opacity(0.78)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+
+            Canvas { ctx, size in
+                let spacing: CGFloat = 28
+                let stroke = Color.cyberGreen.opacity(0.018)
+                for x in stride(from: 0, to: size.width, by: spacing) {
+                    ctx.fill(Path(CGRect(x: x, y: 0, width: 0.5, height: size.height)),
+                             with: .color(stroke))
+                }
+                for y in stride(from: 0, to: size.height, by: spacing) {
+                    ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 0.5)),
+                             with: .color(stroke))
+                }
+            }
+
+            RadialGradient(
+                colors: [.cyberGreen.opacity(0.06), .clear],
+                center: .topLeading, startRadius: 8, endRadius: 280
+            )
+            .blendMode(.plusLighter)
+        }
+    }
+}
+
+/// 主内容区背景：深 Void + 微妙的 vignette + scanlines
+private struct MainCanvasBackground: View {
+    var body: some View {
+        ZStack {
+            Color.bgVoid
+
+            RadialGradient(
+                colors: [.cyberGreen.opacity(0.04), .clear],
+                center: .center, startRadius: 80, endRadius: 520
+            )
+
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.55)],
+                startPoint: .center, endPoint: .bottom
+            )
+
+            Canvas { ctx, size in
+                let dotsX = Int(size.width / 32)
+                let dotsY = Int(size.height / 32)
+                let color = GraphicsContext.Shading.color(.cyberGreen.opacity(0.06))
+                for ix in 0...dotsX {
+                    for iy in 0...dotsY {
+                        let x = CGFloat(ix) * 32
+                        let y = CGFloat(iy) * 32
+                        ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 1.2, height: 1.2)),
+                                 with: color)
+                    }
+                }
+            }
+            .blendMode(.plusLighter)
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// 顶部仓库路径栏：升级版样式 —— 更紧凑、更精致
+struct RepoPathBar: View {
+    @Environment(AppState.self) private var app
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Label {
+                Text("REPO PATH")
+                    .font(.tech(size: 10, weight: .bold))
+                    .tracking(2.0)
+            } icon: {
                 Image(systemName: "folder.badge.gearshape")
                     .font(.system(size: 12, weight: .medium))
-                Text("仓库路径")
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(1.6)
             }
             .foregroundStyle(.textDim)
 
-            TextField("输入本地 Git 仓库绝对路径...", text: Binding(
-                get: { app.repoPath },
-                set: { app.repoPath = $0 }
-            ))
-            .textFieldStyle(.plain)
-            .font(.tech(size: 12))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+            HStack(spacing: 8) {
+                Image(systemName: "terminal")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(isFocused ? .cyberGreen : .textDim)
+
+                TextField("/path/to/git/repo", text: Binding(
+                    get: { app.repoPath },
+                    set: { app.repoPath = $0 }
+                ))
+                .textFieldStyle(.plain)
+                .font(.tech(size: 12))
+                .focused($isFocused)
+                .foregroundStyle(.textPrimary)
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 7)
             .background(
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(.bgVoid)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 5)
-                            .stroke(.borderDim, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(.bgVoid.opacity(0.7))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(
+                        isFocused
+                          ? LinearGradient(colors: [.cyberGreen.opacity(0.6), .cyberCyan.opacity(0.4)],
+                                            startPoint: .leading, endPoint: .trailing)
+                          : LinearGradient(colors: [.borderDim, .borderDim],
+                                            startPoint: .leading, endPoint: .trailing),
+                        lineWidth: 1
                     )
             )
+            .shadow(color: isFocused ? .cyberGreen.opacity(0.25) : .clear, radius: 8)
+            .animation(.easeOut(duration: 0.2), value: isFocused)
 
             Button {} label: {
-                Label("扫描", systemImage: "scope")
+                Label("SCAN", systemImage: "scope")
                     .labelStyle(.titleAndIcon)
-                    .font(.system(size: 10, weight: .bold))
-                    .tracking(1.5)
+                    .font(.tech(size: 10, weight: .bold))
+                    .tracking(2.0)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.small)
             .tint(.cyberCyan)
             .disabled(true)
-            .help("Phase 0 待接入")
+            .help("Phase 1 待接入 GitService")
 
             Button {} label: {
-                Label("检查更新", systemImage: "arrow.down.circle")
+                Label("UPDATE", systemImage: "arrow.down.circle")
                     .labelStyle(.titleAndIcon)
-                    .font(.system(size: 10, weight: .bold))
-                    .tracking(1.5)
+                    .font(.tech(size: 10, weight: .bold))
+                    .tracking(2.0)
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
@@ -152,11 +275,15 @@ struct RepoPathBar: View {
             .disabled(true)
             .help("Phase 6 接入 Sparkle")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 11)
         .background(.thinMaterial)
         .overlay(alignment: .bottom) {
-            Divider().overlay(.borderDim)
+            LinearGradient(
+                colors: [.borderDim, .cyberGreen.opacity(0.12), .borderDim],
+                startPoint: .leading, endPoint: .trailing
+            )
+            .frame(height: 1)
         }
     }
 }

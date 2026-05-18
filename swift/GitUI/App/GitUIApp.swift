@@ -14,6 +14,7 @@ struct GitUIApp: App {
                        minHeight: 600, idealHeight: 820)
         }
         .windowStyle(.hiddenTitleBar)
+        .windowToolbarStyle(.unifiedCompact(showsTitle: false))
         .windowResizability(.contentMinSize)
         .defaultSize(width: 1280, height: 820)
         .commands {
