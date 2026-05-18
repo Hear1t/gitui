@@ -4,7 +4,7 @@ import SwiftUI
 struct ScanlineOverlay: View {
     var lineSpacing: CGFloat = 3
     var lineHeight: CGFloat = 1
-    var opacity: Double = 0.02
+    var opacity: Double = 0.05
 
     var body: some View {
         Canvas { context, size in

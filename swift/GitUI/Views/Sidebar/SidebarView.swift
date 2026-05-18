@@ -5,15 +5,23 @@ struct SidebarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if app.sidebarCollapsed {
-                LucyAvatarMini()
-                    .padding(.top, 18)
-                    .padding(.bottom, 16)
-            } else {
-                LucyHeader()
+            Color.clear.frame(height: 28)
+
+            ZStack {
+                if app.sidebarCollapsed {
+                    LucyAvatarMini()
+                        .padding(.top, 4)
+                        .padding(.bottom, 14)
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
+                } else {
+                    LucyHeader()
+                        .transition(.opacity)
+                }
             }
+            .frame(maxWidth: .infinity)
 
             navSection
+                .padding(.top, app.sidebarCollapsed ? 4 : 0)
 
             Spacer()
 
@@ -21,10 +29,14 @@ struct SidebarView: View {
                 ConnectedBadge()
                     .padding(.horizontal, 12)
                     .padding(.bottom, 12)
+                    .transition(.opacity)
+            } else {
+                CompactStatusDot()
+                    .padding(.bottom, 14)
+                    .transition(.opacity)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color.bgPanel.opacity(0.6))
     }
 
     @ViewBuilder
@@ -38,19 +50,21 @@ struct SidebarView: View {
                     .padding(.horizontal, 14)
                     .padding(.top, 14)
                     .padding(.bottom, 6)
+                    .transition(.opacity)
             }
 
             ForEach(Page.allCases) { page in
                 NavButton(page: page)
             }
         }
-        .padding(.horizontal, app.sidebarCollapsed ? 6 : 8)
+        .padding(.horizontal, app.sidebarCollapsed ? 8 : 8)
     }
 }
 
 private struct NavButton: View {
     @Environment(AppState.self) private var app
     let page: Page
+    @State private var isHovering = false
 
     var isActive: Bool { app.currentPage == page }
     var collapsed: Bool { app.sidebarCollapsed }
@@ -61,75 +75,96 @@ private struct NavButton: View {
         } label: {
             HStack(spacing: collapsed ? 0 : 12) {
                 Image(systemName: page.symbolName)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: collapsed ? 18 : 15, weight: .medium))
+                    .symbolRenderingMode(.hierarchical)
                     .frame(width: collapsed ? 44 : 18, height: collapsed ? 44 : 18)
+
                 if !collapsed {
                     Text(page.title)
                         .font(.system(size: 13, weight: .medium))
                     Spacer(minLength: 0)
                 }
             }
-            .padding(.horizontal, collapsed ? 0 : 12)
-            .padding(.vertical, collapsed ? 0 : 8)
+            .padding(.horizontal, collapsed ? 0 : 10)
+            .padding(.vertical, collapsed ? 0 : 6)
             .frame(maxWidth: .infinity, alignment: collapsed ? .center : .leading)
             .background(
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(isActive ? Color.cyberGreen.opacity(0.08) : .clear)
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(backgroundFill)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 7)
-                    .stroke(isActive ? Color.cyberGreen.opacity(0.25) : .clear, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(borderColor, lineWidth: isActive ? 1 : 0.5)
             )
-            .foregroundStyle(isActive ? Color.cyberGreen : Color.textSecondary)
+            .foregroundStyle(textColor)
         }
         .buttonStyle(.plain)
         .help(page.title)
+        .onHover { isHovering = $0 }
+    }
+
+    private var backgroundFill: Color {
+        if isActive { return .cyberGreen.opacity(0.08) }
+        if isHovering { return .white.opacity(0.04) }
+        return .clear
+    }
+
+    private var borderColor: Color {
+        if isActive { return .cyberGreen.opacity(0.28) }
+        if isHovering { return .white.opacity(0.06) }
+        return .clear
+    }
+
+    private var textColor: Color {
+        if isActive { return .cyberGreen }
+        if isHovering { return .textPrimary }
+        return .textSecondary
     }
 }
 
 private struct LucyHeader: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
+            Image("Lucy")
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(height: 152)
+                .clipped()
+
             LinearGradient(
-                colors: [Color(red: 0.102, green: 0.122, blue: 0.180), Color.bgPanel],
-                startPoint: .topLeading, endPoint: .bottomTrailing
+                colors: [.black.opacity(0.0), .black.opacity(0.45), .bgPanel],
+                startPoint: .top, endPoint: .bottom
             )
 
             Canvas { ctx, size in
-                for x in stride(from: 0, to: size.width, by: 20) {
-                    let path = Path(CGRect(x: x, y: 0, width: 1, height: size.height))
-                    ctx.fill(path, with: .color(.cyberGreen.opacity(0.03)))
+                let spacing: CGFloat = 22
+                for x in stride(from: 0, to: size.width, by: spacing) {
+                    ctx.fill(Path(CGRect(x: x, y: 0, width: 0.5, height: size.height)),
+                             with: .color(.cyberGreen.opacity(0.05)))
                 }
-                for y in stride(from: 0, to: size.height, by: 20) {
-                    let path = Path(CGRect(x: 0, y: y, width: size.width, height: 1))
-                    ctx.fill(path, with: .color(.cyberGreen.opacity(0.03)))
+                for y in stride(from: 0, to: size.height, by: spacing) {
+                    ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 0.5)),
+                             with: .color(.cyberGreen.opacity(0.05)))
                 }
             }
-
-            LinearGradient(
-                colors: [.clear, Color.bgPanel],
-                startPoint: .center, endPoint: .bottom
-            )
-            .allowsHitTesting(false)
+            .blendMode(.screen)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("LUCY")
-                    .font(.display(size: 24, weight: .bold))
-                    .tracking(3.5)
+                    .font(.display(size: 26, weight: .bold))
+                    .tracking(4.0)
                     .foregroundStyle(.white)
-                    .shadow(color: .cyberGreen.opacity(0.45), radius: 12, x: 0, y: 0)
+                    .shadow(color: .cyberGreen.opacity(0.55), radius: 14, x: 0, y: 0)
                 Text("GIT VISUALIZER")
                     .font(.system(size: 10, weight: .semibold))
                     .tracking(2.0)
-                    .foregroundStyle(.textSecondary)
+                    .foregroundStyle(.white.opacity(0.78))
             }
             .padding(.bottom, 12)
             .padding(.leading, 14)
 
             HStack(spacing: 4) {
-                Circle()
-                    .fill(Color.cyberYellow)
-                    .frame(width: 5, height: 5)
+                Circle().fill(.cyberYellow).frame(width: 5, height: 5)
                 Text("IDLE")
                     .font(.tech(size: 9, weight: .semibold))
                     .tracking(1.6)
@@ -139,42 +174,45 @@ private struct LucyHeader: View {
             .padding(.vertical, 3)
             .background(
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(Color.cyberYellow.opacity(0.08))
+                    .fill(.cyberYellow.opacity(0.10))
                     .overlay(
                         RoundedRectangle(cornerRadius: 3)
-                            .stroke(Color.cyberYellow.opacity(0.35), lineWidth: 1)
+                            .stroke(.cyberYellow.opacity(0.4), lineWidth: 1)
                     )
             )
             .padding(8)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         }
-        .frame(height: 132)
+        .frame(height: 152)
         .clipped()
     }
 }
 
 private struct LucyAvatarMini: View {
     var body: some View {
-        Circle()
-            .fill(
-                RadialGradient(
-                    colors: [Color(red: 1.0, green: 0.37, blue: 0.62), Color(red: 0.69, green: 0.19, blue: 0.38)],
-                    center: .topLeading, startRadius: 1, endRadius: 32
-                )
+        Image("Lucy")
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+            .frame(width: 38, height: 38)
+            .clipShape(Circle())
+            .overlay(
+                Circle()
+                    .stroke(.cyberGreen.opacity(0.5), lineWidth: 1.5)
             )
-            .frame(width: 36, height: 36)
-            .overlay(Circle().stroke(Color.cyberGreen.opacity(0.4), lineWidth: 1))
-            .shadow(color: .cyberGreen.opacity(0.25), radius: 10)
+            .shadow(color: .cyberGreen.opacity(0.35), radius: 10)
     }
 }
 
 private struct ConnectedBadge: View {
+    @State private var pulse = false
     var body: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(Color.cyberGreen)
+                .fill(.cyberGreen)
                 .frame(width: 6, height: 6)
-                .shadow(color: .cyberGreen, radius: 4)
+                .shadow(color: .cyberGreen, radius: pulse ? 6 : 3)
+                .scaleEffect(pulse ? 1.15 : 1.0)
+                .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulse)
             Text("CONNECTED")
                 .font(.tech(size: 9, weight: .semibold))
                 .tracking(2.0)
@@ -184,11 +222,26 @@ private struct ConnectedBadge: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 5)
-                .fill(Color.cyberGreen.opacity(0.04))
+                .fill(.cyberGreen.opacity(0.04))
                 .overlay(
                     RoundedRectangle(cornerRadius: 5)
-                        .stroke(Color.cyberGreen.opacity(0.18), lineWidth: 1)
+                        .stroke(.cyberGreen.opacity(0.2), lineWidth: 1)
                 )
         )
+        .onAppear { pulse = true }
+    }
+}
+
+private struct CompactStatusDot: View {
+    @State private var pulse = false
+    var body: some View {
+        Circle()
+            .fill(.cyberGreen)
+            .frame(width: 6, height: 6)
+            .shadow(color: .cyberGreen, radius: pulse ? 6 : 3)
+            .scaleEffect(pulse ? 1.2 : 1.0)
+            .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulse)
+            .help("CONNECTED")
+            .onAppear { pulse = true }
     }
 }

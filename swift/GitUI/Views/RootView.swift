@@ -2,38 +2,56 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppState.self) private var app
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
-            SidebarView()
-                .navigationSplitViewColumnWidth(
-                    min: 60, ideal: app.sidebarCollapsed ? 60 : 220, max: 240
-                )
-                .toolbar(removing: .sidebarToggle)
-        } detail: {
-            VStack(spacing: 0) {
-                RepoPathBar()
+        ZStack(alignment: .topLeading) {
+            HStack(spacing: 0) {
+                SidebarView()
+                    .frame(width: app.sidebarWidth)
+                    .background(SidebarBackground())
+                    .overlay(alignment: .trailing) {
+                        Rectangle()
+                            .fill(.borderDim)
+                            .frame(width: 1)
+                    }
 
-                ZStack {
-                    Color.bgVoid.ignoresSafeArea()
-                    placeholderForPage(app.currentPage)
-                    ScanlineOverlay()
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 28)
+                    RepoPathBar()
+                    ZStack {
+                        Color.bgVoid
+                        placeholderForPage(app.currentPage)
+                        ScanlineOverlay()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.bgVoid)
             }
-        }
-        .animation(.smooth(duration: 0.32), value: app.sidebarCollapsed)
-        .toolbar {
-            ToolbarItem(placement: .navigation) {
+            .ignoresSafeArea()
+
+            HStack(spacing: 0) {
+                Color.clear.frame(width: 78, height: 28)
                 Button {
-                    app.sidebarCollapsed.toggle()
+                    app.toggleSidebar()
                 } label: {
-                    Image(systemName: "sidebar.left")
+                    Image(systemName: app.sidebarCollapsed ? "sidebar.left" : "sidebar.leading")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.textSecondary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .help("折叠/展开侧边栏 ⌘\\")
             }
         }
+        .animation(.smooth(duration: 0.28), value: app.sidebarCollapsed)
+        .background(
+            WindowAccessor { window in
+                app.nsWindow = window
+                window.configureCyberpunkChrome()
+            }
+        )
     }
 
     @ViewBuilder
@@ -57,7 +75,29 @@ struct RootView: View {
     }
 }
 
-private struct RepoPathBar: View {
+/// Sidebar 背景层：Liquid Glass + 暗色叠加 + 微妙的网格 hint
+private struct SidebarBackground: View {
+    var body: some View {
+        Rectangle()
+            .fill(.thickMaterial)
+            .overlay(.bgPanel.opacity(0.55))
+            .overlay(
+                Canvas { ctx, size in
+                    let spacing: CGFloat = 24
+                    for x in stride(from: 0, to: size.width, by: spacing) {
+                        ctx.fill(Path(CGRect(x: x, y: 0, width: 0.5, height: size.height)),
+                                 with: .color(.cyberGreen.opacity(0.025)))
+                    }
+                    for y in stride(from: 0, to: size.height, by: spacing) {
+                        ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 0.5)),
+                                 with: .color(.cyberGreen.opacity(0.025)))
+                    }
+                }
+            )
+    }
+}
+
+struct RepoPathBar: View {
     @Environment(AppState.self) private var app
 
     var body: some View {
@@ -81,10 +121,10 @@ private struct RepoPathBar: View {
             .padding(.vertical, 6)
             .background(
                 RoundedRectangle(cornerRadius: 5)
-                    .fill(Color.bgVoid)
+                    .fill(.bgVoid)
                     .overlay(
                         RoundedRectangle(cornerRadius: 5)
-                            .stroke(Color.borderDim, lineWidth: 1)
+                            .stroke(.borderDim, lineWidth: 1)
                     )
             )
 
@@ -116,8 +156,7 @@ private struct RepoPathBar: View {
         .padding(.vertical, 10)
         .background(.thinMaterial)
         .overlay(alignment: .bottom) {
-            Divider()
-                .overlay(Color.borderDim)
+            Divider().overlay(.borderDim)
         }
     }
 }

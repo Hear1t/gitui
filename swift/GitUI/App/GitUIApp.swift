@@ -8,17 +8,18 @@ struct GitUIApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
-                .frame(minWidth: 1000, minHeight: 700)
                 .preferredColorScheme(.dark)
                 .tint(.cyberGreen)
+                .frame(minWidth: 700, idealWidth: 1280,
+                       minHeight: 600, idealHeight: 820)
         }
-        .windowStyle(.titleBar)
-        .windowToolbarStyle(.unified(showsTitle: false))
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentMinSize)
         .defaultSize(width: 1280, height: 820)
         .commands {
             CommandGroup(after: .toolbar) {
                 Button("折叠/展开侧边栏") {
-                    appState.sidebarCollapsed.toggle()
+                    appState.toggleSidebar()
                 }
                 .keyboardShortcut("\\", modifiers: .command)
             }
