@@ -515,45 +515,50 @@ private struct AIToolColumn: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(brandColor)
-                    .frame(width: 7, height: 7)
-                    .shadow(color: brandColor.opacity(0.6), radius: 3)
-                Text(stat.tool)
-                    .font(.tech(size: 10.5, weight: .bold))
-                    .foregroundStyle(.textPrimary)
+            HStack(spacing: 8) {
+                Image(stat.logoAsset)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 28, height: 28)
+                    .clipShape(Circle())
+                    .shadow(color: brandColor.opacity(0.5), radius: 4)
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(stat.tool)
+                        .font(.tech(size: 10.5, weight: .bold))
+                        .foregroundStyle(.textPrimary)
+                    Text(stat.model)
+                        .font(.tech(size: 9, weight: .semibold))
+                        .foregroundStyle(brandColor)
+                        .lineLimit(1)
+                }
             }
 
-            Text(stat.model)
-                .font(.tech(size: 9.5, weight: .semibold))
-                .foregroundStyle(brandColor)
-                .lineLimit(1)
+            Divider().overlay(brandColor.opacity(0.25))
 
-            Divider().overlay(brandColor.opacity(0.2))
-
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 TokenRow(label: "SESSIONS", value: "\(stat.sessionCount)", color: brandColor)
                 TokenRow(label: "INPUT", value: stat.inputTokens.tokenFormatted, color: .cyberGreen)
                 TokenRow(label: "OUTPUT", value: stat.outputTokens.tokenFormatted, color: .cyberCyan)
-                if stat.cacheTokens > 0 {
-                    TokenRow(label: "CACHE", value: stat.cacheTokens.tokenFormatted, color: .cyberYellow)
-                }
+                TokenRow(label: "CACHE", value: stat.cacheTokens > 0 ? stat.cacheTokens.tokenFormatted : "-", color: .cyberYellow)
             }
+
+            Spacer(minLength: 0)
 
             if let last = stat.lastActive {
                 HStack(spacing: 4) {
                     Circle()
-                        .fill(brandColor.opacity(0.6))
+                        .fill(brandColor)
                         .frame(width: 4, height: 4)
+                        .shadow(color: brandColor, radius: 3)
                     Text(DashboardView.relativeTime(last))
                         .font(.tech(size: 8.5))
                         .foregroundStyle(.textSecondary)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(brandColor.opacity(0.04))

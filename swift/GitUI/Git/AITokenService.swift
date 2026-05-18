@@ -10,6 +10,7 @@ struct AIToolStats: Identifiable {
     let cacheTokens: Int64
     let lastActive: Date?
     let brandColor: String
+    let logoAsset: String
 
     var totalTokens: Int64 { inputTokens + outputTokens }
 }
@@ -40,7 +41,7 @@ actor AITokenService {
         var latestDate: Date?
 
         guard let projects = try? fm.contentsOfDirectory(atPath: root) else {
-            return makeStats("Claude Code", model: "-", sessions: 0, input: 0, output: 0, cache: 0, last: nil, color: "#E8713A")
+            return makeStats("Claude Code", model: "-", sessions: 0, input: 0, output: 0, cache: 0, last: nil, color: "#E8713A", logo: "ClaudeLogo")
         }
 
         for project in projects {
@@ -54,6 +55,8 @@ actor AITokenService {
                       let content = String(data: data, encoding: .utf8) else { continue }
 
                 var sessionHasUsage = false
+                let seenIds = NSMutableSet()
+
                 for line in content.split(separator: "\n") {
                     guard line.contains("\"type\":\"assistant\"") || line.contains("\"type\": \"assistant\"") else { continue }
                     guard line.contains("usage") else { continue }
@@ -63,10 +66,15 @@ actor AITokenService {
                        let message = parsed["message"] as? [String: Any],
                        let usage = message["usage"] as? [String: Any] {
 
-                        let input = (usage["input_tokens"] as? Int64) ?? Int64(usage["input_tokens"] as? Int ?? 0)
-                        let output = (usage["output_tokens"] as? Int64) ?? Int64(usage["output_tokens"] as? Int ?? 0)
-                        let cacheCreation = (usage["cache_creation_input_tokens"] as? Int64) ?? Int64(usage["cache_creation_input_tokens"] as? Int ?? 0)
-                        let cacheRead = (usage["cache_read_input_tokens"] as? Int64) ?? Int64(usage["cache_read_input_tokens"] as? Int ?? 0)
+                        let msgId = message["id"] as? String ?? ""
+                        let sig = "\(msgId):\(usage["input_tokens"] ?? 0)"
+                        if seenIds.contains(sig) { continue }
+                        seenIds.add(sig)
+
+                        let input = asInt64(usage["input_tokens"])
+                        let output = asInt64(usage["output_tokens"])
+                        let cacheCreation = asInt64(usage["cache_creation_input_tokens"])
+                        let cacheRead = asInt64(usage["cache_read_input_tokens"])
 
                         totalInput += input
                         totalOutput += output
@@ -80,8 +88,7 @@ actor AITokenService {
                 }
                 if sessionHasUsage {
                     sessionCount += 1
-                    let attrs = try? fm.attributesOfItem(atPath: filePath)
-                    if let mod = attrs?[.modificationDate] as? Date {
+                    if let mod = modDate(filePath) {
                         if latestDate == nil || mod > latestDate! { latestDate = mod }
                     }
                 }
@@ -91,7 +98,7 @@ actor AITokenService {
         let topModel = models.max(by: { $0.value < $1.value })?.key ?? "-"
         return makeStats("Claude Code", model: topModel, sessions: sessionCount,
                          input: totalInput, output: totalOutput, cache: totalCache,
-                         last: latestDate, color: "#E8713A")
+                         last: latestDate, color: "#E8713A", logo: "ClaudeLogo")
     }
 
     // MARK: - Codex
@@ -128,18 +135,18 @@ actor AITokenService {
                     sessionModel = model
                 }
 
-                if tp == "event_msg", let payload = parsed["payload"] as? [String: Any],
-                   let info = payload["info"] as? [String: Any],
-                   let totalUsage = info["total_token_usage"] as? [String: Any] {
+                if tp == "event_msg", let payload = parsed["payload"] as? [String: Any] {
+                    let info = payload["info"] as? [String: Any]
+                    if let totalUsage = info?["total_token_usage"] as? [String: Any] {
+                        let input = asInt64(totalUsage["input_tokens"])
+                        let output = asInt64(totalUsage["output_tokens"])
+                        let cached = asInt64(totalUsage["cached_input_tokens"])
 
-                    let input = (totalUsage["input_tokens"] as? Int64) ?? Int64(totalUsage["input_tokens"] as? Int ?? 0)
-                    let output = (totalUsage["output_tokens"] as? Int64) ?? Int64(totalUsage["output_tokens"] as? Int ?? 0)
-                    let cached = (totalUsage["cached_input_tokens"] as? Int64) ?? Int64(totalUsage["cached_input_tokens"] as? Int ?? 0)
-
-                    sessionMaxInput = max(sessionMaxInput, input)
-                    sessionMaxOutput = max(sessionMaxOutput, output)
-                    sessionMaxCache = max(sessionMaxCache, cached)
-                    hasTokenData = true
+                        sessionMaxInput = max(sessionMaxInput, input)
+                        sessionMaxOutput = max(sessionMaxOutput, output)
+                        sessionMaxCache = max(sessionMaxCache, cached)
+                        hasTokenData = true
+                    }
                 }
             }
 
@@ -149,8 +156,7 @@ actor AITokenService {
                 totalCache += sessionMaxCache
                 sessionCount += 1
                 if let m = sessionModel { models[m, default: 0] += 1 }
-                let attrs = try? fm.attributesOfItem(atPath: filePath)
-                if let mod = attrs?[.modificationDate] as? Date {
+                if let mod = modDate(filePath) {
                     if latestDate == nil || mod > latestDate! { latestDate = mod }
                 }
             }
@@ -159,17 +165,17 @@ actor AITokenService {
         let topModel = models.max(by: { $0.value < $1.value })?.key ?? "-"
         return makeStats("Codex", model: topModel, sessions: sessionCount,
                          input: totalInput, output: totalOutput, cache: totalCache,
-                         last: latestDate, color: "#10A37F")
+                         last: latestDate, color: "#10A37F", logo: "CodexLogo")
     }
 
-    // MARK: - Kimi Code
+    // MARK: - Kimi Code (参考 tokenbook logReader)
 
     private func scanKimi() -> AIToolStats {
         let root = (home as NSString).appendingPathComponent(".kimi/sessions")
-        let fm = FileManager.default
 
         var totalInput: Int64 = 0
         var totalOutput: Int64 = 0
+        var totalCache: Int64 = 0
         var sessionCount = 0
         var latestDate: Date?
 
@@ -178,57 +184,66 @@ actor AITokenService {
         let wireFiles = collectFiles(named: "wire.jsonl", at: root, maxDepth: 5)
 
         for filePath in wireFiles {
-            guard let data = fm.contents(atPath: filePath),
+            guard let data = FileManager.default.contents(atPath: filePath),
                   let content = String(data: data, encoding: .utf8) else { continue }
 
             var sessionInput: Int64 = 0
             var sessionOutput: Int64 = 0
+            var sessionCacheRead: Int64 = 0
+            var sessionCacheCreation: Int64 = 0
             var hasData = false
 
             for line in content.split(separator: "\n") {
-                guard let parsed = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
-                      let message = parsed["message"] as? [String: Any] else { continue }
+                guard let parsed = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { continue }
 
-                let msgType = message["type"] as? String ?? ""
+                let message = parsed["message"] as? [String: Any]
+                let payload = message?["payload"] as? [String: Any] ?? parsed["payload"] as? [String: Any]
 
-                if msgType == "AssistantMessage", let payload = message["payload"] as? [String: Any],
-                   let usage = payload["usage"] as? [String: Any] {
-                    let input = (usage["input_tokens"] as? Int64) ?? Int64(usage["input_tokens"] as? Int ?? 0)
-                    let output = (usage["output_tokens"] as? Int64) ?? Int64(usage["output_tokens"] as? Int ?? 0)
+                guard let tokenUsage = payload?["token_usage"] as? [String: Any] else { continue }
+
+                let input = asInt64(tokenUsage["input_other"])
+                let output = asInt64(tokenUsage["output"])
+                let cacheRead = asInt64(tokenUsage["input_cache_read"])
+                let cacheCreation = asInt64(tokenUsage["input_cache_creation"])
+
+                if input > 0 || output > 0 || cacheRead > 0 {
                     sessionInput += input
                     sessionOutput += output
+                    sessionCacheRead += cacheRead
+                    sessionCacheCreation += cacheCreation
                     hasData = true
-                }
-
-                if msgType == "StatusUpdate", let payload = message["payload"] as? [String: Any],
-                   let usage = payload["usage"] as? [String: Any] {
-                    let input = (usage["input_tokens"] as? Int64) ?? Int64(usage["input_tokens"] as? Int ?? 0)
-                    let output = (usage["output_tokens"] as? Int64) ?? Int64(usage["output_tokens"] as? Int ?? 0)
-                    if input > 0 || output > 0 {
-                        sessionInput = max(sessionInput, input)
-                        sessionOutput = max(sessionOutput, output)
-                        hasData = true
-                    }
                 }
             }
 
             if hasData {
                 totalInput += sessionInput
                 totalOutput += sessionOutput
+                totalCache += sessionCacheRead + sessionCacheCreation
                 sessionCount += 1
-                let attrs = try? fm.attributesOfItem(atPath: filePath)
-                if let mod = attrs?[.modificationDate] as? Date {
+                if let mod = modDate(filePath) {
                     if latestDate == nil || mod > latestDate! { latestDate = mod }
                 }
             }
         }
 
         return makeStats("Kimi Code", model: modelName, sessions: sessionCount,
-                         input: totalInput, output: totalOutput, cache: 0,
-                         last: latestDate, color: "#7C5CFC")
+                         input: totalInput, output: totalOutput, cache: totalCache,
+                         last: latestDate, color: "#7C5CFC", logo: "KimiLogo")
     }
 
     // MARK: - Helpers
+
+    private func asInt64(_ value: Any?) -> Int64 {
+        if let i = value as? Int64 { return i }
+        if let i = value as? Int { return Int64(i) }
+        if let d = value as? Double { return Int64(d) }
+        if let n = value as? NSNumber { return n.int64Value }
+        return 0
+    }
+
+    private func modDate(_ path: String) -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date
+    }
 
     private func readKimiModelName() -> String? {
         let configPath = (home as NSString).appendingPathComponent(".kimi/config.toml")
@@ -238,7 +253,9 @@ actor AITokenService {
             if line.contains("display_name") {
                 let parts = line.split(separator: "=", maxSplits: 1)
                 if parts.count == 2 {
-                    return parts[1].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "\"", with: "")
+                    return parts[1].trimmingCharacters(in: .whitespaces)
+                        .replacingOccurrences(of: "'", with: "")
+                        .replacingOccurrences(of: "\"", with: "")
                 }
             }
         }
@@ -291,10 +308,10 @@ actor AITokenService {
 
     private func makeStats(_ tool: String, model: String, sessions: Int,
                            input: Int64, output: Int64, cache: Int64,
-                           last: Date?, color: String) -> AIToolStats {
+                           last: Date?, color: String, logo: String) -> AIToolStats {
         AIToolStats(tool: tool, model: model, sessionCount: sessions,
                     inputTokens: input, outputTokens: output, cacheTokens: cache,
-                    lastActive: last, brandColor: color)
+                    lastActive: last, brandColor: color, logoAsset: logo)
     }
 }
 
