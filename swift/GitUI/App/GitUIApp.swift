@@ -23,6 +23,12 @@ struct GitUIApp: App {
                     appState.toggleSidebar()
                 }
                 .keyboardShortcut("\\", modifiers: .command)
+
+                Button("刷新仓库") {
+                    Task { await appState.refresh() }
+                }
+                .keyboardShortcut("r", modifiers: .command)
+                .disabled(!appState.isLoaded)
             }
         }
     }

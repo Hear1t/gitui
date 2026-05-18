@@ -15,7 +15,7 @@ struct RootView: View {
 
                 ZStack {
                     MainCanvasBackground()
-                    placeholderForPage(app.currentPage)
+                    pageContent
                     ScanlineOverlay()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -52,30 +52,11 @@ struct RootView: View {
     }
 
     @ViewBuilder
-    private func placeholderForPage(_ page: Page) -> some View {
-        VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .stroke(.cyberGreen.opacity(0.12), lineWidth: 1)
-                    .frame(width: 124, height: 124)
-                Circle()
-                    .stroke(.cyberGreen.opacity(0.20), lineWidth: 1)
-                    .frame(width: 96, height: 96)
-                Image(systemName: page.symbolName)
-                    .font(.system(size: 44, weight: .light))
-                    .foregroundStyle(.cyberGreen.opacity(0.85))
-                    .shadow(color: .cyberGreen.opacity(0.55), radius: 20)
-            }
-
-            Text(page.title)
-                .font(.display(size: 22, weight: .semibold))
-                .tracking(3.0)
-                .foregroundStyle(.textPrimary)
-
-            Text("PHASE 0 · 主壳已就绪，等待数据层接入")
-                .font(.tech(size: 10, weight: .medium))
-                .tracking(2.2)
-                .foregroundStyle(.textDim)
+    private var pageContent: some View {
+        switch app.currentPage {
+        case .dashboard: DashboardView()
+        case .history:   HistoryView()
+        case .changes:   ChangesView()
         }
     }
 }
@@ -200,7 +181,7 @@ private struct MainCanvasBackground: View {
     }
 }
 
-/// 顶部仓库路径栏：升级版样式 —— 更紧凑、更精致
+/// 顶部仓库路径栏：升级版样式 + GitService 接通
 struct RepoPathBar: View {
     @Environment(AppState.self) private var app
     @FocusState private var isFocused: Bool
@@ -230,6 +211,17 @@ struct RepoPathBar: View {
                 .font(.tech(size: 12))
                 .focused($isFocused)
                 .foregroundStyle(.textPrimary)
+                .onSubmit { triggerScan() }
+
+                Button {
+                    pickRepoFolder()
+                } label: {
+                    Image(systemName: "folder.fill.badge.plus")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.textDim)
+                }
+                .buttonStyle(.plain)
+                .help("浏览选择仓库...")
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 7)
@@ -251,8 +243,10 @@ struct RepoPathBar: View {
             .shadow(color: isFocused ? .cyberGreen.opacity(0.25) : .clear, radius: 8)
             .animation(.easeOut(duration: 0.2), value: isFocused)
 
-            Button {} label: {
-                Label("SCAN", systemImage: "scope")
+            Button {
+                triggerScan()
+            } label: {
+                Label(app.isLoading ? "SCANNING" : "SCAN", systemImage: app.isLoading ? "hourglass" : "scope")
                     .labelStyle(.titleAndIcon)
                     .font(.tech(size: 10, weight: .bold))
                     .tracking(2.0)
@@ -260,11 +254,12 @@ struct RepoPathBar: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.small)
             .tint(.cyberCyan)
-            .disabled(true)
-            .help("Phase 1 待接入 GitService")
+            .disabled(app.isLoading || app.repoPath.trimmingCharacters(in: .whitespaces).isEmpty)
 
-            Button {} label: {
-                Label("UPDATE", systemImage: "arrow.down.circle")
+            Button {
+                Task { await app.refresh() }
+            } label: {
+                Label("REFRESH", systemImage: "arrow.clockwise")
                     .labelStyle(.titleAndIcon)
                     .font(.tech(size: 10, weight: .bold))
                     .tracking(2.0)
@@ -272,8 +267,20 @@ struct RepoPathBar: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
             .tint(.cyberGreen)
-            .disabled(true)
-            .help("Phase 6 接入 Sparkle")
+            .disabled(!app.isLoaded)
+            .help("重新加载当前仓库 (⌘R)")
+
+            if case .failed(let msg) = app.loadState {
+                HStack(spacing: 5) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.cyberRed)
+                    Text(msg)
+                        .font(.tech(size: 10))
+                        .foregroundStyle(.cyberRed)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 11)
@@ -284,6 +291,23 @@ struct RepoPathBar: View {
                 startPoint: .leading, endPoint: .trailing
             )
             .frame(height: 1)
+        }
+    }
+
+    private func triggerScan() {
+        Task { await app.loadRepo() }
+    }
+
+    private func pickRepoFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.title = "选择 Git 仓库目录"
+        panel.prompt = "选择"
+        if panel.runModal() == .OK, let url = panel.url {
+            app.repoPath = url.path
+            triggerScan()
         }
     }
 }

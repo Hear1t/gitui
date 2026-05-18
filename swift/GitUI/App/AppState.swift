@@ -27,39 +27,151 @@ enum Page: String, CaseIterable, Identifiable {
 }
 
 private let sidebarCollapsedKey = "com.gitui.sidebar.collapsed"
+private let lastRepoPathKey     = "com.gitui.last.repo.path"
+
+enum LoadState: Equatable {
+    case idle
+    case loading
+    case loaded
+    case failed(String)
+}
 
 @Observable
 @MainActor
 final class AppState {
-    /// 侧边栏宽度：展开 / 收起
     static let sidebarExpandedWidth: CGFloat = 220
     static let sidebarCollapsedWidth: CGFloat = 64
 
-    var repoPath: String = ""
+    var repoPath: String = UserDefaults.standard.string(forKey: lastRepoPathKey) ?? ""
     var currentPage: Page = .dashboard
 
     private var sidebarCollapsedStorage: Bool = UserDefaults.standard.bool(forKey: sidebarCollapsedKey)
+    var sidebarCollapsed: Bool { sidebarCollapsedStorage }
+    var sidebarWidth: CGFloat { sidebarCollapsed ? Self.sidebarCollapsedWidth : Self.sidebarExpandedWidth }
 
-    /// 侧边栏当前状态（只读访问；写入请用 toggleSidebar）
-    var sidebarCollapsed: Bool {
-        sidebarCollapsedStorage
-    }
-
-    var sidebarWidth: CGFloat {
-        sidebarCollapsed ? Self.sidebarCollapsedWidth : Self.sidebarExpandedWidth
-    }
-
-    /// 主窗口引用（在 RootView 中通过 WindowAccessor 注入）
     var nsWindow: NSWindow?
 
-    /// 折叠/展开侧边栏：同步触发 SwiftUI 内部动画 + NSWindow 宽度动画
+    // MARK: - Repo 状态
+
+    var loadState: LoadState = .idle
+    var repoInfo: RepoInfo?
+    var statusFiles: [FileChange] = []
+    var commits: [GitCommit] = []
+    var branches: [GitBranch] = []
+    var languages: [LanguageStat] = []
+    var aheadBehind: (ahead: Int, behind: Int)?
+    var selectedCommit: GitCommit?
+    var selectedCommitFiles: [CommitFile] = []
+    var selectedCommitDiff: String = ""
+    var selectedChangeFile: FileChange?
+    var selectedChangeDiff: String = ""
+
+    var isLoaded: Bool {
+        if case .loaded = loadState { return true }
+        return false
+    }
+
+    var isLoading: Bool {
+        if case .loading = loadState { return true }
+        return false
+    }
+
+    // MARK: - Sidebar 折叠
+
     func toggleSidebar() {
         let newCollapsed = !sidebarCollapsedStorage
         let widthDelta = (newCollapsed ? -1 : 1) * (Self.sidebarExpandedWidth - Self.sidebarCollapsedWidth)
-
         sidebarCollapsedStorage = newCollapsed
         UserDefaults.standard.set(newCollapsed, forKey: sidebarCollapsedKey)
-
         nsWindow?.animateWidthChange(by: widthDelta)
+    }
+
+    // MARK: - 加载仓库
+
+    func loadRepo() async {
+        let path = repoPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !path.isEmpty else {
+            loadState = .failed("请先输入仓库路径")
+            return
+        }
+
+        loadState = .loading
+
+        let service = GitService.shared
+        let isRepo = await service.isGitRepo(path)
+        guard isRepo else {
+            loadState = .failed("路径不是 git 仓库：\(path)")
+            return
+        }
+
+        UserDefaults.standard.set(path, forKey: lastRepoPathKey)
+
+        do {
+            async let info = service.repoInfo(path)
+            async let files = service.status(path)
+            async let log = service.log(path, limit: 200)
+            async let brs = service.branches(path)
+            async let langs = service.languages(path)
+            let (ahead, behind) = (await service.aheadBehind(path)) ?? (0, 0)
+
+            self.repoInfo = try await info
+            self.statusFiles = try await files
+            self.commits = try await log
+            self.branches = try await brs
+            self.languages = try await langs
+            self.aheadBehind = (ahead: ahead, behind: behind)
+
+            self.selectedCommit = self.commits.first
+            if let first = self.selectedCommit {
+                await loadCommitDetail(first)
+            }
+            self.selectedChangeFile = self.statusFiles.first
+            if let first = self.selectedChangeFile {
+                await loadChangeDiff(first)
+            }
+
+            self.loadState = .loaded
+        } catch {
+            self.loadState = .failed(error.localizedDescription)
+        }
+    }
+
+    func loadCommitDetail(_ commit: GitCommit) async {
+        let service = GitService.shared
+        do {
+            async let files = service.commitFiles(repoPath, hash: commit.hash)
+            async let diff  = service.commitDiff(repoPath, hash: commit.hash)
+            self.selectedCommitFiles = try await files
+            self.selectedCommitDiff  = try await diff
+        } catch {
+            self.selectedCommitFiles = []
+            self.selectedCommitDiff = "// 加载 diff 失败：\(error.localizedDescription)"
+        }
+    }
+
+    func selectCommit(_ commit: GitCommit) {
+        self.selectedCommit = commit
+        Task { await loadCommitDetail(commit) }
+    }
+
+    func loadChangeDiff(_ change: FileChange) async {
+        let service = GitService.shared
+        do {
+            self.selectedChangeDiff = try await service.fileDiff(repoPath,
+                                                                  filePath: change.path,
+                                                                  staged: change.staged)
+        } catch {
+            self.selectedChangeDiff = "// 加载 diff 失败：\(error.localizedDescription)"
+        }
+    }
+
+    func selectChangeFile(_ change: FileChange) {
+        self.selectedChangeFile = change
+        Task { await loadChangeDiff(change) }
+    }
+
+    /// 仅刷新仓库（不重置已选中项）
+    func refresh() async {
+        await loadRepo()
     }
 }
