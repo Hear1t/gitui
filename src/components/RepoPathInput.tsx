@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { FolderGit2, ArrowRight, Radar, X, Folder, Download, CheckCircle2, AlertCircle } from "lucide-react";
+import { useState, useRef } from "react";
+import { FolderGit2, ArrowRight, Radar, X, Folder, Download, CheckCircle2, AlertCircle, ExternalLink } from "lucide-react";
 import { ScannedRepo } from "../types";
+import type { Update } from "@tauri-apps/plugin-updater";
 
 interface Props {
   value: string;
@@ -8,7 +9,7 @@ interface Props {
   scanRepos: (root: string, maxDepth: number) => Promise<ScannedRepo[]>;
 }
 
-type UpdateStatus = "idle" | "checking" | "available" | "not-found" | "error";
+type UpdateStatus = "idle" | "checking" | "available" | "downloading" | "installing" | "need-manual" | "not-found" | "error";
 
 export default function RepoPathInput({ value, onChange, scanRepos }: Props) {
   const [input, setInput] = useState(value);
@@ -20,6 +21,9 @@ export default function RepoPathInput({ value, onChange, scanRepos }: Props) {
   const [updateVersion, setUpdateVersion] = useState("");
   const [updateNotes, setUpdateNotes] = useState("");
   const [showUpdate, setShowUpdate] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [downloadTotal, setDownloadTotal] = useState(0);
+  const updateRef = useRef<Update | null>(null);
 
   const handleScan = async () => {
     setScanning(true);
@@ -48,6 +52,7 @@ export default function RepoPathInput({ value, onChange, scanRepos }: Props) {
     try {
       const { check } = await import("@tauri-apps/plugin-updater");
       const update = await check();
+      updateRef.current = update;
       if (update) {
         setUpdateVersion(update.version);
         setUpdateNotes(update.body || "暂无更新说明");
@@ -66,18 +71,51 @@ export default function RepoPathInput({ value, onChange, scanRepos }: Props) {
     }
   };
 
+
+
   const handleInstallUpdate = async () => {
+    const update = updateRef.current;
+    if (!update) {
+      setUpdateStatus("error");
+      setUpdateNotes("更新对象已失效，请重新检查更新");
+      return;
+    }
+    // macOS unsigned apps cannot auto-replace, guide manual install
+    if (/Mac/.test(navigator.platform)) {
+      setUpdateStatus("need-manual");
+      return;
+    }
     try {
-      const { check } = await import("@tauri-apps/plugin-updater");
-      const update = await check();
-      if (update) {
-        await update.downloadAndInstall();
-        setUpdateStatus("not-found");
-        setShowUpdate(false);
-      }
+      setUpdateStatus("downloading");
+      setDownloadProgress(0);
+      setDownloadTotal(0);
+      await update.downloadAndInstall((event) => {
+        switch (event.event) {
+          case "Started":
+            setDownloadTotal(event.data.contentLength || 0);
+            break;
+          case "Progress":
+            setDownloadProgress((prev) => prev + event.data.chunkLength);
+            break;
+          case "Finished":
+            setUpdateStatus("installing");
+            break;
+        }
+      });
+      setUpdateStatus("not-found");
+      setShowUpdate(false);
     } catch (e) {
       setUpdateStatus("error");
       setUpdateNotes(String(e));
+    }
+  };
+
+  const handleOpenDownloadPage = async () => {
+    try {
+      const { openUrl } = await import("@tauri-apps/plugin-opener");
+      await openUrl("https://github.com/Hear1t/gitui/releases/latest");
+    } catch {
+      window.open("https://github.com/Hear1t/gitui/releases/latest", "_blank");
     }
   };
 
@@ -321,6 +359,47 @@ export default function RepoPathInput({ value, onChange, scanRepos }: Props) {
                 </div>
               )}
 
+              {(updateStatus === "downloading" || updateStatus === "installing") && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent-green)' }}>
+                      {updateStatus === "downloading" ? "正在下载更新..." : "正在安装更新..."}
+                    </span>
+                    <span className="text-[10px] font-mono-tech" style={{ color: 'var(--text-dim)' }}>
+                      {updateStatus === "downloading" && downloadTotal > 0
+                        ? `${(downloadProgress / 1024 / 1024).toFixed(1)} / ${(downloadTotal / 1024 / 1024).toFixed(1)} MB`
+                        : updateStatus === "downloading"
+                        ? `${(downloadProgress / 1024 / 1024).toFixed(1)} MB`
+                        : "请稍候..."
+                      }
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-void)' }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-200"
+                      style={{
+                        width: `${updateStatus === "installing" ? 100 : downloadTotal > 0 ? Math.min((downloadProgress / downloadTotal) * 100, 100) : 0}%`,
+                        background: 'var(--accent-green)',
+                        boxShadow: '0 0 8px rgba(0,255,136,0.4)',
+                      }}
+                    />
+                  </div>
+                  {updateStatus === "downloading" && (
+                    <p className="text-[9px]" style={{ color: 'var(--text-dim)' }}>
+                      下载完成后将自动安装并重启应用
+                    </p>
+                  )}
+                  {updateStatus === "installing" && (
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 border-2 border-[var(--accent-green)] border-t-transparent rounded-full animate-spin" />
+                      <span className="text-[9px]" style={{ color: 'var(--text-dim)' }}>
+                        正在替换应用文件，请勿关闭...
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {updateStatus === "not-found" && (
                 <div className="flex flex-col items-center justify-center py-4 gap-2">
                   <CheckCircle2 className="w-6 h-6" style={{ color: 'var(--accent-green)' }} />
@@ -333,6 +412,40 @@ export default function RepoPathInput({ value, onChange, scanRepos }: Props) {
                   <p className="text-[9px] mt-1 text-center" style={{ color: 'var(--text-dim)' }}>
                     发布到 GitHub Releases 后可自动检查更新
                   </p>
+                </div>
+              )}
+
+              {updateStatus === "need-manual" && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4" style={{ color: 'var(--accent-yellow)' }} />
+                    <span className="text-xs font-bold" style={{ color: 'var(--accent-yellow)' }}>
+                      自动安装失败
+                    </span>
+                  </div>
+                  <p className="text-[10px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    macOS 安全机制阻止了自动替换应用。请手动下载最新版本并安装。
+                  </p>
+                  <button
+                    onClick={handleOpenDownloadPage}
+                    className="w-full flex items-center justify-center gap-2 py-2 rounded text-[10px] font-bold uppercase tracking-wider transition-all"
+                    style={{
+                      background: 'rgba(0,212,255,0.08)',
+                      border: '1px solid rgba(0,212,255,0.3)',
+                      color: 'var(--accent-cyan)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(0,212,255,0.12)';
+                      e.currentTarget.style.boxShadow = '0 0 16px rgba(0,212,255,0.1)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(0,212,255,0.08)';
+                      e.currentTarget.style.boxShadow = 'none';
+                    }}
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    前往下载页面
+                  </button>
                 </div>
               )}
 
