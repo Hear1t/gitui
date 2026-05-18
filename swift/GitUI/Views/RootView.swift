@@ -211,7 +211,7 @@ struct RepoPathBar: View {
                 .font(.tech(size: 12))
                 .focused($isFocused)
                 .foregroundStyle(.textPrimary)
-                .onSubmit { triggerScan() }
+                .onSubmit { triggerLoadPath() }
 
                 Button {
                     pickRepoFolder()
@@ -244,9 +244,9 @@ struct RepoPathBar: View {
             .animation(.easeOut(duration: 0.2), value: isFocused)
 
             Button {
-                triggerScan()
+                triggerLoadPath()
             } label: {
-                Label(app.isLoading ? "SCANNING" : "SCAN", systemImage: app.isLoading ? "hourglass" : "scope")
+                Label(app.isLoading ? "LOADING" : "LOAD", systemImage: app.isLoading ? "hourglass" : "arrow.right.circle")
                     .labelStyle(.titleAndIcon)
                     .font(.tech(size: 10, weight: .bold))
                     .tracking(2.0)
@@ -255,6 +255,27 @@ struct RepoPathBar: View {
             .controlSize(.small)
             .tint(.cyberCyan)
             .disabled(app.isLoading || app.repoPath.trimmingCharacters(in: .whitespaces).isEmpty)
+
+            Button {
+                Task { await app.scanLocalRepos() }
+            } label: {
+                Label(app.isScanning ? "SCANNING" : "SCAN", systemImage: app.isScanning ? "hourglass" : "scope")
+                    .labelStyle(.titleAndIcon)
+                    .font(.tech(size: 10, weight: .bold))
+                    .tracking(2.0)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .tint(.cyberYellow)
+            .disabled(app.isScanning)
+            .help("全盘扫描本地 git 项目")
+            .popover(isPresented: Binding(
+                get: { app.showRepoList },
+                set: { app.showRepoList = $0 }
+            ), arrowEdge: .bottom) {
+                RepoListPopover()
+                    .environment(app)
+            }
 
             Button {
                 Task { await app.refresh() }
@@ -294,7 +315,7 @@ struct RepoPathBar: View {
         }
     }
 
-    private func triggerScan() {
+    private func triggerLoadPath() {
         Task { await app.loadRepo() }
     }
 
@@ -307,7 +328,7 @@ struct RepoPathBar: View {
         panel.prompt = "选择"
         if panel.runModal() == .OK, let url = panel.url {
             app.repoPath = url.path
-            triggerScan()
+            triggerLoadPath()
         }
     }
 }

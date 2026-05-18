@@ -51,6 +51,12 @@ final class AppState {
 
     var nsWindow: NSWindow?
 
+    // MARK: - 全盘扫描
+
+    var scannedRepos: [ScannedRepo] = []
+    var isScanning: Bool = false
+    var showRepoList: Bool = false
+
     // MARK: - Repo 状态
 
     var loadState: LoadState = .idle
@@ -65,6 +71,9 @@ final class AppState {
     var selectedCommitDiff: String = ""
     var selectedChangeFile: FileChange?
     var selectedChangeDiff: String = ""
+
+    /// 当前选中的分支名（切换分支后刷新历史）
+    var selectedBranch: String? = nil
 
     var isLoaded: Bool {
         if case .loaded = loadState { return true }
@@ -84,6 +93,26 @@ final class AppState {
         sidebarCollapsedStorage = newCollapsed
         UserDefaults.standard.set(newCollapsed, forKey: sidebarCollapsedKey)
         nsWindow?.animateWidthChange(by: widthDelta)
+    }
+
+    // MARK: - 全盘扫描本地 git 项目
+
+    func scanLocalRepos() async {
+        isScanning = true
+        showRepoList = true
+        let home = NSHomeDirectory()
+        do {
+            scannedRepos = try await GitService.shared.scanRepos(root: home, maxDepth: 4)
+        } catch {
+            scannedRepos = []
+        }
+        isScanning = false
+    }
+
+    func selectScannedRepo(_ repo: ScannedRepo) {
+        repoPath = repo.path
+        showRepoList = false
+        Task { await loadRepo() }
     }
 
     // MARK: - 加载仓库
@@ -112,14 +141,15 @@ final class AppState {
             async let log = service.log(path, limit: 200)
             async let brs = service.branches(path)
             async let langs = service.languages(path)
-            let (ahead, behind) = (await service.aheadBehind(path)) ?? (0, 0)
+            let ab = (await service.aheadBehind(path)) ?? (0, 0)
 
             self.repoInfo = try await info
             self.statusFiles = try await files
             self.commits = try await log
             self.branches = try await brs
             self.languages = try await langs
-            self.aheadBehind = (ahead: ahead, behind: behind)
+            self.aheadBehind = (ahead: ab.ahead, behind: ab.behind)
+            self.selectedBranch = self.repoInfo?.branch
 
             self.selectedCommit = self.commits.first
             if let first = self.selectedCommit {
@@ -135,6 +165,22 @@ final class AppState {
             self.loadState = .failed(error.localizedDescription)
         }
     }
+
+    // MARK: - 切换分支
+
+    func switchBranch(_ branch: GitBranch) async {
+        guard branch.name != selectedBranch else { return }
+        let service = GitService.shared
+        do {
+            try await service.checkoutBranch(repoPath, branch: branch.name)
+            selectedBranch = branch.name
+            await loadRepo()
+        } catch {
+            loadState = .failed("切换分支失败：\(error.localizedDescription)")
+        }
+    }
+
+    // MARK: - Commit 详情
 
     func loadCommitDetail(_ commit: GitCommit) async {
         let service = GitService.shared
@@ -170,7 +216,6 @@ final class AppState {
         Task { await loadChangeDiff(change) }
     }
 
-    /// 仅刷新仓库（不重置已选中项）
     func refresh() async {
         await loadRepo()
     }

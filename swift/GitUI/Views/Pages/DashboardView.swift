@@ -12,6 +12,7 @@ struct DashboardView: View {
                         branchCard(info: info)
                         remoteCard
                     }
+                    branchListCard
                     languagesCard
                     recentCommitsCard
                 }
@@ -74,6 +75,37 @@ struct DashboardView: View {
                 StatBlock(label: "Staged", value: "\(info.stagedCount)", color: .cyberGreen)
                 StatBlock(label: "Unstaged", value: "\(info.unstagedCount)", color: .cyberYellow)
                 StatBlock(label: "Untracked", value: "\(info.untrackedCount)", color: .cyberCyan)
+            }
+        }
+    }
+
+    // MARK: - 分支列表卡片
+
+    private var branchListCard: some View {
+        Card(title: "ALL BRANCHES", icon: "arrow.triangle.branch") {
+            let localBranches = app.branches.filter { !$0.isRemote }
+            let remoteBranches = app.branches.filter(\.isRemote)
+
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(localBranches) { branch in
+                    BranchRow(branch: branch)
+                }
+                if !remoteBranches.isEmpty {
+                    Divider().overlay(.borderDim).padding(.vertical, 4)
+                    Text("REMOTE")
+                        .font(.tech(size: 9, weight: .bold))
+                        .tracking(2.0)
+                        .foregroundStyle(.textDim)
+                        .padding(.bottom, 2)
+                    ForEach(remoteBranches.prefix(10)) { branch in
+                        BranchRow(branch: branch)
+                    }
+                    if remoteBranches.count > 10 {
+                        Text("... 还有 \(remoteBranches.count - 10) 个远程分支")
+                            .font(.tech(size: 9))
+                            .foregroundStyle(.textDim)
+                    }
+                }
             }
         }
     }
@@ -322,6 +354,52 @@ struct ProgressOverlay: View {
                 .foregroundStyle(.cyberGreen)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct BranchRow: View {
+    @Environment(AppState.self) private var app
+    let branch: GitBranch
+    @State private var hover = false
+
+    var isCurrent: Bool { branch.name == app.selectedBranch }
+
+    var body: some View {
+        Button {
+            if !isCurrent && !branch.isRemote {
+                Task { await app.switchBranch(branch) }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: isCurrent ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(isCurrent ? .cyberGreen : .textDim)
+                Text(branch.name)
+                    .font(.tech(size: 11, weight: isCurrent ? .bold : .regular))
+                    .foregroundStyle(isCurrent ? .cyberGreen : .textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer()
+                if isCurrent {
+                    Text("CURRENT")
+                        .font(.tech(size: 8, weight: .bold))
+                        .tracking(1.5)
+                        .foregroundStyle(.cyberGreen)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(.cyberGreen.opacity(0.10)))
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(hover && !isCurrent && !branch.isRemote ? .white.opacity(0.04) : .clear)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(branch.isRemote)
+        .onHover { hover = $0 }
     }
 }
 

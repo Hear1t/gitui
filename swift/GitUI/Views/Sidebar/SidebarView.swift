@@ -223,7 +223,7 @@ private struct LucyHeader: View {
                 }
             }
             .padding(.bottom, 14)
-            .padding(.leading, 14)
+            .padding(.leading, 28)
 
             HStack(spacing: 4) {
                 Circle().fill(.cyberYellow).frame(width: 5, height: 5)
@@ -244,7 +244,7 @@ private struct LucyHeader: View {
                     )
             )
             .padding(10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }
         .frame(height: 158)
         .clipped()

@@ -13,6 +13,7 @@
 		48FF7741ED76623B4DE4893E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA9470BF994A4DF0DCCE734 /* Theme.swift */; };
 		4B9B79071DB848678AFF324C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9550053215863FB7C6F89F9B /* RootView.swift */; };
 		60AFAA90CE3E08440869A590 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22B2C10FABD3CDC53517BB5B /* SidebarView.swift */; };
+		63E619259046CB74E333EA19 /* RepoListPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB08288771C782CAB386F297 /* RepoListPopover.swift */; };
 		6C15C8D6B02DB50EA66B871D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 17B882E4A9DFD19DEDC31B88 /* Assets.xcassets */; };
 		A50B715ED3AB071536D56F82 /* GitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A890F6844AFF47A413A8AA /* GitService.swift */; };
 		B785DF0F952495C45892B7A9 /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41268342CCA09C10B8104629 /* UpdateController.swift */; };
@@ -40,6 +41,7 @@
 		6A169E3EFA1A41A3845E8743 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		7AB65936A017970782D75816 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		9550053215863FB7C6F89F9B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		AB08288771C782CAB386F297 /* RepoListPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoListPopover.swift; sourceTree = "<group>"; };
 		D7E2EE6934D362170861729F /* GitUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GitUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -123,6 +125,7 @@
 				34BEB766511E0D1E7831D277 /* DashboardView.swift */,
 				4981A726C7678CFAF9EC24E7 /* DiffViewer.swift */,
 				7AB65936A017970782D75816 /* HistoryView.swift */,
+				AB08288771C782CAB386F297 /* RepoListPopover.swift */,
 			);
 			path = Pages;
 			sourceTree = "<group>";
@@ -217,6 +220,7 @@
 				A50B715ED3AB071536D56F82 /* GitService.swift in Sources */,
 				E880C93CAEC636CFF7FDB0D5 /* GitUIApp.swift in Sources */,
 				D4B394C57B7177C964262E6C /* HistoryView.swift in Sources */,
+				63E619259046CB74E333EA19 /* RepoListPopover.swift in Sources */,
 				4B9B79071DB848678AFF324C /* RootView.swift in Sources */,
 				1A616DDB3E6E19917EB37472 /* ScanlineOverlay.swift in Sources */,
 				60AFAA90CE3E08440869A590 /* SidebarView.swift in Sources */,
