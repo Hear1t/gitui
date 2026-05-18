@@ -1,14 +1,27 @@
 import SwiftUI
 
-/// 简单的 unified diff 渲染器：按行染色，monospaced 字体
+private let maxDiffLines = 3000
+
 struct DiffViewer: View {
     let diff: String
 
     var body: some View {
+        let lines = Self.parseLines(diff)
         ScrollView([.vertical, .horizontal]) {
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(parsedLines.enumerated()), id: \.offset) { _, line in
-                    DiffLineRow(line: line)
+                ForEach(0..<lines.count, id: \.self) { i in
+                    DiffLineRow(line: lines[i])
+                }
+                if diff.split(separator: "\n", omittingEmptySubsequences: false).count > maxDiffLines {
+                    HStack(spacing: 6) {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.system(size: 12))
+                        Text("DIFF 过大，仅显示前 \(maxDiffLines) 行")
+                            .font(.tech(size: 10, weight: .semibold))
+                    }
+                    .foregroundStyle(.cyberYellow)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
                 }
             }
             .padding(.vertical, 6)
@@ -16,8 +29,9 @@ struct DiffViewer: View {
         .background(.bgVoid)
     }
 
-    private var parsedLines: [DiffLine] {
-        diff.split(separator: "\n", omittingEmptySubsequences: false).map(DiffLine.init)
+    private static func parseLines(_ raw: String) -> [DiffLine] {
+        let splits = raw.split(separator: "\n", maxSplits: maxDiffLines, omittingEmptySubsequences: false)
+        return splits.prefix(maxDiffLines).map(DiffLine.init)
     }
 }
 
@@ -78,21 +92,21 @@ private struct DiffLineRow: View {
 
     private var textColor: Color {
         switch line.kind {
-        case .addition: return .cyberGreen.opacity(0.95)
-        case .deletion: return .cyberRed.opacity(0.92)
+        case .addition: return .cyberGreen
+        case .deletion: return .cyberRed
         case .hunk:     return .cyberCyan
-        case .header:   return .textDim
-        case .fileMeta: return .cyberYellow.opacity(0.85)
-        case .context:  return .textSecondary
+        case .header:   return .textSecondary
+        case .fileMeta: return .cyberYellow
+        case .context:  return .textPrimary.opacity(0.8)
         }
     }
 
     private var rowBackground: Color {
         switch line.kind {
-        case .addition: return .cyberGreen.opacity(0.05)
-        case .deletion: return .cyberRed.opacity(0.05)
-        case .hunk:     return .white.opacity(0.02)
-        case .header, .fileMeta: return .white.opacity(0.025)
+        case .addition: return .cyberGreen.opacity(0.06)
+        case .deletion: return .cyberRed.opacity(0.06)
+        case .hunk:     return .white.opacity(0.03)
+        case .header, .fileMeta: return .white.opacity(0.03)
         case .context:  return .clear
         }
     }
