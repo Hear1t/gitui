@@ -12,6 +12,7 @@ struct DashboardView: View {
                         branchCard(info: info)
                         remoteCard
                     }
+                    aiTokenMonitorCard
                     branchListCard
                     languagesCard
                     recentCommitsCard
@@ -79,6 +80,114 @@ struct DashboardView: View {
         }
     }
 
+    // MARK: - AI Token Monitor 卡片
+
+    private var aiTokenMonitorCard: some View {
+        Card(title: "AI TOKEN MONITOR", icon: "cpu") {
+            if app.aiStats.isEmpty && app.isLoadingAI {
+                HStack(spacing: 8) {
+                    ProgressView().progressViewStyle(.circular).scaleEffect(0.6).tint(.cyberCyan)
+                    Text("正在扫描本地 AI 工具日志...")
+                        .font(.tech(size: 10))
+                        .foregroundStyle(.textSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else if app.aiStats.isEmpty {
+                Text("未检测到 AI 工具日志")
+                    .font(.tech(size: 11))
+                    .foregroundStyle(.textSecondary)
+            } else {
+                VStack(spacing: 14) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(app.aiStats) { stat in
+                            AIToolColumn(stat: stat)
+                        }
+                    }
+
+                    Divider().overlay(.borderDim)
+
+                    aiTotalRow
+                }
+            }
+        }
+    }
+
+    private var aiTotalRow: some View {
+        let totalIn = app.aiStats.reduce(Int64(0)) { $0 + $1.inputTokens }
+        let totalOut = app.aiStats.reduce(Int64(0)) { $0 + $1.outputTokens }
+        let totalSessions = app.aiStats.reduce(0) { $0 + $1.sessionCount }
+        let lastActive = app.aiStats.compactMap(\.lastActive).max()
+
+        return HStack(spacing: 16) {
+            HStack(spacing: 5) {
+                Image(systemName: "sum")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.cyberCyan.opacity(0.7))
+                Text("TOTAL")
+                    .font(.tech(size: 9, weight: .bold))
+                    .tracking(1.5)
+                    .foregroundStyle(.textSecondary)
+            }
+
+            HStack(spacing: 4) {
+                Text("IN")
+                    .font(.tech(size: 9, weight: .semibold))
+                    .foregroundStyle(.textSecondary)
+                Text(totalIn.tokenFormatted)
+                    .font(.tech(size: 10.5, weight: .bold))
+                    .foregroundStyle(.cyberGreen)
+            }
+
+            HStack(spacing: 4) {
+                Text("OUT")
+                    .font(.tech(size: 9, weight: .semibold))
+                    .foregroundStyle(.textSecondary)
+                Text(totalOut.tokenFormatted)
+                    .font(.tech(size: 10.5, weight: .bold))
+                    .foregroundStyle(.cyberCyan)
+            }
+
+            HStack(spacing: 4) {
+                Image(systemName: "bubble.left.and.bubble.right")
+                    .font(.system(size: 9))
+                    .foregroundStyle(.textSecondary)
+                Text("\(totalSessions) sessions")
+                    .font(.tech(size: 9.5))
+                    .foregroundStyle(.textSecondary)
+            }
+
+            Spacer()
+
+            if let last = lastActive {
+                HStack(spacing: 4) {
+                    Circle().fill(.cyberGreen).frame(width: 4, height: 4)
+                        .shadow(color: .cyberGreen, radius: 3)
+                    Text(Self.relativeTime(last))
+                        .font(.tech(size: 9))
+                        .foregroundStyle(.textSecondary)
+                }
+            }
+
+            Button {
+                Task { await app.loadAIStats() }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.cyberCyan)
+            }
+            .buttonStyle(.plain)
+            .help("刷新 AI Token 统计")
+        }
+    }
+
+    static func relativeTime(_ date: Date) -> String {
+        let seconds = Int(-date.timeIntervalSinceNow)
+        if seconds < 60 { return "刚刚" }
+        if seconds < 3600 { return "\(seconds / 60) 分钟前" }
+        if seconds < 86400 { return "\(seconds / 3600) 小时前" }
+        return "\(seconds / 86400) 天前"
+    }
+
     // MARK: - 分支列表卡片
 
     private var branchListCard: some View {
@@ -115,18 +224,47 @@ struct DashboardView: View {
     private var remoteCard: some View {
         Card(title: "REMOTE SYNC", icon: "arrow.up.arrow.down") {
             let ab = app.aheadBehind
-            HStack(spacing: 18) {
-                StatBlock(label: "ahead", value: "↑ \(ab?.ahead ?? 0)", color: .cyberGreen)
-                StatBlock(label: "behind", value: "↓ \(ab?.behind ?? 0)", color: .cyberRed)
-                Spacer()
-                if ab == nil || (ab?.ahead == 0 && ab?.behind == 0) {
-                    StatusPill(label: "IN SYNC", color: .cyberGreen)
-                } else if (ab?.ahead ?? 0) > 0 && (ab?.behind ?? 0) == 0 {
-                    StatusPill(label: "AHEAD", color: .cyberCyan)
-                } else if (ab?.behind ?? 0) > 0 && (ab?.ahead ?? 0) == 0 {
-                    StatusPill(label: "BEHIND", color: .cyberRed)
-                } else {
-                    StatusPill(label: "DIVERGED", color: .cyberYellow)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 18) {
+                    StatBlock(label: "ahead", value: "↑ \(ab?.ahead ?? 0)", color: .cyberGreen)
+                    StatBlock(label: "behind", value: "↓ \(ab?.behind ?? 0)", color: .cyberRed)
+                    Spacer()
+                    if ab == nil || (ab?.ahead == 0 && ab?.behind == 0) {
+                        StatusPill(label: "IN SYNC", color: .cyberGreen)
+                    } else if (ab?.ahead ?? 0) > 0 && (ab?.behind ?? 0) == 0 {
+                        StatusPill(label: "AHEAD", color: .cyberCyan)
+                    } else if (ab?.behind ?? 0) > 0 && (ab?.ahead ?? 0) == 0 {
+                        StatusPill(label: "BEHIND", color: .cyberRed)
+                    } else {
+                        StatusPill(label: "DIVERGED", color: .cyberYellow)
+                    }
+                }
+
+                Divider().overlay(.borderDim)
+
+                HStack(spacing: 10) {
+                    Image(systemName: "network")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.cyberCyan.opacity(0.7))
+                    Text("origin")
+                        .font(.tech(size: 10.5, weight: .semibold))
+                        .foregroundStyle(.textPrimary)
+                    Text("/ \(app.repoInfo?.branch ?? "main")")
+                        .font(.tech(size: 10.5))
+                        .foregroundStyle(.textSecondary)
+                }
+
+                HStack(spacing: 10) {
+                    Image(systemName: "clock")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.cyberCyan.opacity(0.7))
+                    Text("COMMITS")
+                        .font(.tech(size: 9.5, weight: .semibold))
+                        .tracking(1.5)
+                        .foregroundStyle(.textSecondary)
+                    Text("\(app.commits.count)")
+                        .font(.tech(size: 10.5, weight: .bold))
+                        .foregroundStyle(.cyberCyan)
                 }
             }
         }
@@ -365,6 +503,84 @@ struct ProgressOverlay: View {
                 .foregroundStyle(.cyberGreen)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct AIToolColumn: View {
+    let stat: AIToolStats
+
+    var brandColor: Color {
+        Color(hex: stat.brandColor) ?? .cyberCyan
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(brandColor)
+                    .frame(width: 7, height: 7)
+                    .shadow(color: brandColor.opacity(0.6), radius: 3)
+                Text(stat.tool)
+                    .font(.tech(size: 10.5, weight: .bold))
+                    .foregroundStyle(.textPrimary)
+            }
+
+            Text(stat.model)
+                .font(.tech(size: 9.5, weight: .semibold))
+                .foregroundStyle(brandColor)
+                .lineLimit(1)
+
+            Divider().overlay(brandColor.opacity(0.2))
+
+            VStack(alignment: .leading, spacing: 4) {
+                TokenRow(label: "SESSIONS", value: "\(stat.sessionCount)", color: brandColor)
+                TokenRow(label: "INPUT", value: stat.inputTokens.tokenFormatted, color: .cyberGreen)
+                TokenRow(label: "OUTPUT", value: stat.outputTokens.tokenFormatted, color: .cyberCyan)
+                if stat.cacheTokens > 0 {
+                    TokenRow(label: "CACHE", value: stat.cacheTokens.tokenFormatted, color: .cyberYellow)
+                }
+            }
+
+            if let last = stat.lastActive {
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(brandColor.opacity(0.6))
+                        .frame(width: 4, height: 4)
+                    Text(DashboardView.relativeTime(last))
+                        .font(.tech(size: 8.5))
+                        .foregroundStyle(.textSecondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(brandColor.opacity(0.04))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(brandColor.opacity(0.20), lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct TokenRow: View {
+    let label: String
+    let value: String
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(label)
+                .font(.tech(size: 8.5, weight: .semibold))
+                .tracking(1.2)
+                .foregroundStyle(.textSecondary)
+                .frame(width: 56, alignment: .leading)
+            Text(value)
+                .font(.tech(size: 10.5, weight: .bold))
+                .foregroundStyle(color)
+        }
     }
 }
 

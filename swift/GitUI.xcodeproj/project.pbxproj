@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1A616DDB3E6E19917EB37472 /* ScanlineOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 043FF733DA6F877560B942F4 /* ScanlineOverlay.swift */; };
 		230C9374A5C1D9203F944626 /* WindowAccessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67BC505832E7BB9AD1D1192B /* WindowAccessor.swift */; };
+		2591B09F3AC95B33126EB60E /* AITokenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C720655AADADB59143B4FAA /* AITokenService.swift */; };
 		3111A2D7709D8E5E70B27BB8 /* ChangesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1674160B147BBF2B6FAD404F /* ChangesView.swift */; };
 		48FF7741ED76623B4DE4893E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA9470BF994A4DF0DCCE734 /* Theme.swift */; };
 		4B9B79071DB848678AFF324C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9550053215863FB7C6F89F9B /* RootView.swift */; };
@@ -35,6 +36,7 @@
 		34BEB766511E0D1E7831D277 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		41268342CCA09C10B8104629 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
 		4981A726C7678CFAF9EC24E7 /* DiffViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffViewer.swift; sourceTree = "<group>"; };
+		4C720655AADADB59143B4FAA /* AITokenService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AITokenService.swift; sourceTree = "<group>"; };
 		4CA9470BF994A4DF0DCCE734 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		51A890F6844AFF47A413A8AA /* GitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitService.swift; sourceTree = "<group>"; };
 		67BC505832E7BB9AD1D1192B /* WindowAccessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowAccessor.swift; sourceTree = "<group>"; };
@@ -65,6 +67,7 @@
 		13F421EA78DAD50373BFB56F /* Git */ = {
 			isa = PBXGroup;
 			children = (
+				4C720655AADADB59143B4FAA /* AITokenService.swift */,
 				148594BF1B922A347127415F /* GitModels.swift */,
 				51A890F6844AFF47A413A8AA /* GitService.swift */,
 			);
@@ -212,6 +215,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2591B09F3AC95B33126EB60E /* AITokenService.swift in Sources */,
 				D4D4C8439741C01CE6C34F9A /* AppState.swift in Sources */,
 				3111A2D7709D8E5E70B27BB8 /* ChangesView.swift in Sources */,
 				C4B79C00B320A0856BF77A39 /* DashboardView.swift in Sources */,

@@ -57,6 +57,12 @@ final class AppState {
     var isScanning: Bool = false
     var showRepoList: Bool = false
 
+    // MARK: - AI Token 监控
+
+    var aiStats: [AIToolStats] = []
+    var isLoadingAI: Bool = false
+    private var aiRefreshTimer: Timer?
+
     // MARK: - Repo 状态
 
     var loadState: LoadState = .idle
@@ -218,5 +224,28 @@ final class AppState {
 
     func refresh() async {
         await loadRepo()
+    }
+
+    // MARK: - AI Token 统计
+
+    func loadAIStats() async {
+        isLoadingAI = true
+        aiStats = await AITokenService.shared.scanAll()
+        isLoadingAI = false
+    }
+
+    func startAIRefreshTimer() {
+        aiRefreshTimer?.invalidate()
+        aiRefreshTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                await self?.loadAIStats()
+            }
+        }
+        Task { await loadAIStats() }
+    }
+
+    func stopAIRefreshTimer() {
+        aiRefreshTimer?.invalidate()
+        aiRefreshTimer = nil
     }
 }

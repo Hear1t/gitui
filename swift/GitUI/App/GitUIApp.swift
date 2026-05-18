@@ -12,6 +12,7 @@ struct GitUIApp: App {
                 .tint(.cyberGreen)
                 .frame(minWidth: 700, idealWidth: 1280,
                        minHeight: 600, idealHeight: 820)
+                .task { appState.startAIRefreshTimer() }
         }
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unifiedCompact(showsTitle: false))
