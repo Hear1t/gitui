@@ -39,7 +39,7 @@
       "endpoints": [
         "https://gist.githubusercontent.com/Hear1t/65da766c19e40cef2441c5da21307e58/raw/latest.json"
       ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgwQ0ZEODdCMzQ0MjdCNTEKUldSUmUwSTBlOWpQZ0QwTEd5cXF0ZU5ZVHhXZE5EUnFOTDdadGZDVHNYRDJObDBuS2poejZha08K",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ5QkM5MTQyRTI4NDhDOEUKUldTT2pJVGlRcEc4U2Z0Z3Zxd3hML1lEYWNwQkxNYW93bUk5NnhSUkgva010NzFUUjdva08yOWYK",
       "windows": {
         "installMode": "passive"
       }
