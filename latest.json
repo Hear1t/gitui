@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "notes": "Initial release of Git UI - Cyberpunk-themed Git visualizer",
+  "pub_date": "2026-05-18T11:30:00Z",
+  "platforms": {
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUmUwSTBlOWpQZ09mbXZsVXZTQlJnYXlwU3QydWx2QXJXdmxoVFV6WEdoNDE4R1JwUnJVRXFmdGJ6U0VoVnNyUHZDWFRUZGFNQ1E5cE9vSnRyOW5lL0lkV0JVWElxb0FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzc5MTAzOTI3CWZpbGU6Z2l0dWlfYWFyY2g2NC5hcHAudGFyLmd6CjBVNzltU0c2VitZb250cEZoSmdhQkdmVjVSUkIrbTlQeXk3WHZ2OXZYSTY5OHl3and4MVQ2SGRuTStpRDBSYTR2SzlHN3VvbUl0VU9YTEYvYnJUWENnPT0K",
+      "url": "https://github.com/Hear1t/gitui/releases/download/v0.1.0/gitui_aarch64.app.tar.gz"
+    }
+  }
+}
