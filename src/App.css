@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-void: #050810;
+    --bg-panel: #0a0f1a;
+    --bg-card: #0d1421;
+    --bg-elevated: #111927;
+    --border-dim: rgba(0, 255, 136, 0.12);
+    --border-mid: rgba(0, 255, 136, 0.25);
+    --border-bright: rgba(0, 255, 136, 0.5);
+    --accent-green: #00ff88;
+    --accent-yellow: #f5e642;
+    --accent-cyan: #00d4ff;
+    --accent-red: #ff3b5c;
+    --text-primary: #e2ead8;
+    --text-secondary: rgba(226, 234, 216, 0.55);
+    --text-dim: rgba(226, 234, 216, 0.3);
+  }
+
+  body {
+    @apply text-[#e2ead8];
+    background: var(--bg-void);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 136, 0.015) 2px, rgba(0, 255, 136, 0.015) 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-void); }
+  ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .font-mono-tech {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-mid);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: var(--accent-green);
+    opacity: 0.5;
+  }
+
+  .card-dim {
+    background: var(--bg-card);
+    border: 1px dashed var(--border-dim);
+    border-radius: 4px;
+  }
+
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  .tag-green {
+    background: rgba(0, 255, 136, 0.06);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    color: var(--accent-green);
+  }
+  .tag-cyan {
+    background: rgba(0, 212, 255, 0.08);
+    border: 1px solid rgba(0, 212, 255, 0.25);
+    color: var(--accent-cyan);
+  }
+  .tag-yellow {
+    background: rgba(245, 230, 66, 0.06);
+    border: 1px solid rgba(245, 230, 66, 0.2);
+    color: var(--accent-yellow);
+  }
+  .tag-red {
+    background: rgba(255, 59, 92, 0.06);
+    border: 1px solid rgba(255, 59, 92, 0.2);
+    color: var(--accent-red);
+  }
+
+  .stat-label {
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+  }
+
+  .connected-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--accent-green);
+    border-radius: 3px;
+    padding: 3px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent-green);
+  }
+  .connected-badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  .idle-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(10, 15, 26, 0.85);
+    border: 1px solid rgba(245, 230, 66, 0.4);
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent-yellow);
+  }
+  .idle-badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent-yellow);
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,255,136,0.4); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 4px rgba(0,255,136,0); }
+}
+
+@keyframes scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100vh); }
+}
+
+.scanline {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,136,0.06), transparent);
+  animation: scan 6s linear infinite;
+  pointer-events: none;
+  z-index: 999;
+}
