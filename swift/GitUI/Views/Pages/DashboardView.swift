@@ -8,10 +8,13 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     headlineRow(info: info)
-                    HStack(alignment: .top, spacing: 16) {
+                    HStack(spacing: 16) {
                         branchCard(info: info)
+                            .frame(maxHeight: .infinity)
                         remoteCard
+                            .frame(maxHeight: .infinity)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     aiTokenMonitorCard
                     branchListCard
                     languagesCard
@@ -402,7 +405,7 @@ private struct Card<Content: View>: View {
             }
             content()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)

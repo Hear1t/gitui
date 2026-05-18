@@ -57,6 +57,7 @@ struct RootView: View {
         case .dashboard: DashboardView()
         case .history:   HistoryView()
         case .changes:   ChangesView()
+        case .aiMonitor: AIMonitorView()
         }
     }
 }

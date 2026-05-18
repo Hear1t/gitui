@@ -6,6 +6,7 @@ enum Page: String, CaseIterable, Identifiable {
     case dashboard
     case history
     case changes
+    case aiMonitor
 
     var id: String { rawValue }
 
@@ -14,6 +15,7 @@ enum Page: String, CaseIterable, Identifiable {
         case .dashboard: "仪表盘"
         case .history:   "提交历史"
         case .changes:   "未提交更改"
+        case .aiMonitor: "AI Monitor"
         }
     }
 
@@ -22,6 +24,7 @@ enum Page: String, CaseIterable, Identifiable {
         case .dashboard: "square.grid.2x2"
         case .history:   "clock.arrow.circlepath"
         case .changes:   "doc.on.doc"
+        case .aiMonitor: "cpu"
         }
     }
 }
