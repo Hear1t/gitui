@@ -273,7 +273,7 @@ extension Color {
    - **Background**: 径向渐变 `#0a1018 → #02040a`（中心高光）
    - **Foreground - Lines**: 主线（绿）+ 分支线（青），6px stroke，无填充
    - **Foreground - Nodes**: 三个圆点（绿绿青）
-2. 打开 Xcode 17 → File → New → Icon Composer
+2. 打开 Xcode 26 → File → New → Icon Composer
 3. 拖入三层 → 设置每层的 Specular / Glass / Translucent 属性
 4. 导出 `.icon` → 放入 `Assets.xcassets/AppIcon.icon`
 5. Xcode 自动派生 6 种系统模式（Default / Dark / Mono / Tinted / Clear Light / Clear Dark）
@@ -329,7 +329,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_17.app   # 若 runner 升级到 macos-26，可改为 Xcode_18 等
+        run: sudo xcode-select -s /Applications/Xcode_26.app   # 跟随 macOS Tahoe 命名规则，Xcode 26 是 Apple 2025 秋发布的版本
       - name: Build
         working-directory: swift
         run: xcodebuild -project GitUI.xcodeproj -scheme GitUI -archivePath build/GitUI.xcarchive archive

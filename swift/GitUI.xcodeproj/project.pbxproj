@@ -1,0 +1,249 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1A616DDB3E6E19917EB37472 /* ScanlineOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 043FF733DA6F877560B942F4 /* ScanlineOverlay.swift */; };
+		48FF7741ED76623B4DE4893E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA9470BF994A4DF0DCCE734 /* Theme.swift */; };
+		4B9B79071DB848678AFF324C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9550053215863FB7C6F89F9B /* RootView.swift */; };
+		60AFAA90CE3E08440869A590 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22B2C10FABD3CDC53517BB5B /* SidebarView.swift */; };
+		D4D4C8439741C01CE6C34F9A /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A169E3EFA1A41A3845E8743 /* AppState.swift */; };
+		E880C93CAEC636CFF7FDB0D5 /* GitUIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6F2C2758677DC2C346102A /* GitUIApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		043FF733DA6F877560B942F4 /* ScanlineOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanlineOverlay.swift; sourceTree = "<group>"; };
+		22B2C10FABD3CDC53517BB5B /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		2E6F2C2758677DC2C346102A /* GitUIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitUIApp.swift; sourceTree = "<group>"; };
+		4CA9470BF994A4DF0DCCE734 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		6A169E3EFA1A41A3845E8743 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		9550053215863FB7C6F89F9B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		D7E2EE6934D362170861729F /* GitUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GitUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0B1110E83F385A4B6A2ADF3E /* Sidebar */ = {
+			isa = PBXGroup;
+			children = (
+				22B2C10FABD3CDC53517BB5B /* SidebarView.swift */,
+			);
+			path = Sidebar;
+			sourceTree = "<group>";
+		};
+		239B8B5129B15A35AACE82F6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6A169E3EFA1A41A3845E8743 /* AppState.swift */,
+				2E6F2C2758677DC2C346102A /* GitUIApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		5FBCB1D2C1812B3202DE75BB = {
+			isa = PBXGroup;
+			children = (
+				BC726ABEF3685F61C23262C3 /* GitUI */,
+				B80D939FC828C5F298A595E2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		668715664ED653AA96B6BC99 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				9EAECBB6D1CD0504DADA6225 /* Common */,
+				0B1110E83F385A4B6A2ADF3E /* Sidebar */,
+				9550053215863FB7C6F89F9B /* RootView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		9EAECBB6D1CD0504DADA6225 /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				043FF733DA6F877560B942F4 /* ScanlineOverlay.swift */,
+				4CA9470BF994A4DF0DCCE734 /* Theme.swift */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
+		B80D939FC828C5F298A595E2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D7E2EE6934D362170861729F /* GitUI.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BC726ABEF3685F61C23262C3 /* GitUI */ = {
+			isa = PBXGroup;
+			children = (
+				239B8B5129B15A35AACE82F6 /* App */,
+				668715664ED653AA96B6BC99 /* Views */,
+			);
+			path = GitUI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		52FB139B4ECA682763DC42B1 /* GitUI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0E09900CBBB315105293A4C4 /* Build configuration list for PBXNativeTarget "GitUI" */;
+			buildPhases = (
+				0FB8FDBF86755E286A742AA8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GitUI;
+			packageProductDependencies = (
+			);
+			productName = GitUI;
+			productReference = D7E2EE6934D362170861729F /* GitUI.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DEB2D0C74F8B0B732A9EE608 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					52FB139B4ECA682763DC42B1 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9BB87E7AD50E0B91A8EE1D3D /* Build configuration list for PBXProject "GitUI" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5FBCB1D2C1812B3202DE75BB;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B80D939FC828C5F298A595E2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				52FB139B4ECA682763DC42B1 /* GitUI */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0FB8FDBF86755E286A742AA8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4D4C8439741C01CE6C34F9A /* AppState.swift in Sources */,
+				E880C93CAEC636CFF7FDB0D5 /* GitUIApp.swift in Sources */,
+				4B9B79071DB848678AFF324C /* RootView.swift in Sources */,
+				1A616DDB3E6E19917EB37472 /* ScanlineOverlay.swift in Sources */,
+				60AFAA90CE3E08440869A590 /* SidebarView.swift in Sources */,
+				48FF7741ED76623B4DE4893E /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		315CA5B42BA3756C4F061461 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.2.0;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.1;
+			};
+			name = Release;
+		};
+		B5EB6E9D8FE162F938622BB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Git UI";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 26.0;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Hear1t · MIT License";
+				INFOPLIST_KEY_NSSupportsAutomaticTermination = YES;
+				INFOPLIST_KEY_NSSupportsSuddenTermination = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gitui.app;
+				PRODUCT_NAME = "Git UI";
+			};
+			name = Release;
+		};
+		C8962AE051039CC169A7235E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Git UI";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 26.0;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Hear1t · MIT License";
+				INFOPLIST_KEY_NSSupportsAutomaticTermination = YES;
+				INFOPLIST_KEY_NSSupportsSuddenTermination = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gitui.app;
+				PRODUCT_NAME = "Git UI";
+			};
+			name = Debug;
+		};
+		EF3E248BD81421AD373E1442 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.2.0;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0E09900CBBB315105293A4C4 /* Build configuration list for PBXNativeTarget "GitUI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C8962AE051039CC169A7235E /* Debug */,
+				B5EB6E9D8FE162F938622BB6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9BB87E7AD50E0B91A8EE1D3D /* Build configuration list for PBXProject "GitUI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EF3E248BD81421AD373E1442 /* Debug */,
+				315CA5B42BA3756C4F061461 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = DEB2D0C74F8B0B732A9EE608 /* Project object */;
+}
